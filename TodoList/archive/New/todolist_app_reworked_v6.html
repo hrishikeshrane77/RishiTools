@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo Layout</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --border: #d9dde3;
+      --text: #222;
+      --muted: #667085;
+      --accent: #5f3dc4;
+      --accent-soft: #efeaff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .title {
+      margin: 0 0 20px;
+      font-size: 28px;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat h2 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat p {
+      margin: 8px 0 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .sections {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .task-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .task-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fcfcfd;
+    }
+
+    .task-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .task-title {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .task-meta {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    details {
+      margin-top: 6px;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .note-box {
+      width: 100%;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      min-height: 42px;
+      resize: vertical;
+    }
+
+    ol {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-top: 6px;
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1 class="title">Todo List</h1>
+
+    <section class="dashboard">
+      <div class="stat">
+        <h2>Inbox</h2>
+        <p>4</p>
+      </div>
+      <div class="stat">
+        <h2>Today</h2>
+        <p>3</p>
+      </div>
+      <div class="stat">
+        <h2>Scheduled</h2>
+        <p>2</p>
+      </div>
+      <div class="stat">
+        <h2>Strategic</h2>
+        <p>5</p>
+      </div>
+      <div class="stat">
+        <h2>Waiting</h2>
+        <p>1</p>
+      </div>
+    </section>
+
+    <section class="sections">
+      <div class="card">
+        <h3>Inbox</h3>
+        <input class="task-input" type="text" placeholder="Enter short action item" />
+
+        <div class="task-box">
+          <input class="task-title" type="text" placeholder="e.g., Send revised budget" />
+          <details>
+            <summary>Add note</summary>
+            <textarea class="note-box" placeholder="Optional note"></textarea>
+          </details>
+        </div>
+
+        <div class="task-box">
+          <input class="task-title" type="text" placeholder="e.g., Review vendor proposal" />
+          <details>
+            <summary>Add note</summary>
+            <textarea class="note-box" placeholder="Optional note"></textarea>
+          </details>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Cleaned Actions</h3>
+        <ol>
+          <li>
+            Send revised budget
+            <div class="tag">Action</div>
+          </li>
+          <li>
+            Review vendor proposal
+            <div class="tag">Action</div>
+          </li>
+          <li>
+            Schedule project check-in
+            <div class="tag">Action</div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>Today</h3>
+        <ol>
+          <li>Send revised budget</li>
+          <li>Call finance team</li>
+          <li>Review project plan</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>Scheduled</h3>
+        <div class="task-box">
+          <div><strong>Prepare monthly summary</strong></div>
+          <input class="task-meta" type="date" />
+        </div>
+        <div class="task-box">
+          <div><strong>Meet vendor</strong></div>
+          <input class="task-meta" type="date" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Strategic</h3>
+        <ol>
+          <li>Define Q3 roadmap</li>
+          <li>Improve reporting workflow</li>
+          <li>Document operating process</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>Waiting</h3>
+        <ol>
+          <li>
+            Follow up on legal review
+            <div class="small">Waiting on response</div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

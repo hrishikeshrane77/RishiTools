@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triage Workflow Stable</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --line: #d7d9df;
+      --text: #1f2430;
+      --muted: #6b7280;
+      --purple: #5f259f;
+      --purple-soft: #f3ecfb;
+      --danger: #b42318;
+      --danger-soft: #fff1f2;
+      --success: #166534;
+      --success-soft: #ecfdf5;
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(17,24,39,.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    .page { max-width: 1480px; margin: 0 auto; padding: 24px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    h1,h2,h3 { margin: 0 0 8px 0; line-height: 1.2; }
+    .sub { color: var(--muted); font-size: 13px; line-height: 1.45; margin-bottom: 12px; }
+    .grid-2,.split,.metric-grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: 1.4fr 1fr; }
+    .split { grid-template-columns: 1fr 1fr; }
+    .metric-grid { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+    textarea,input,select {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+      font: inherit; color: var(--text); background: white;
+    }
+    textarea { min-height: 140px; resize: vertical; }
+    .actions,.tabs { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .actions { margin-top: 12px; }
+    button {
+      border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; min-height: 42px;
+      font: inherit; cursor: pointer;
+    }
+    .primary { background: var(--purple); color: white; }
+    .secondary { background: var(--purple-soft); color: var(--purple); border-color: #d9c7f1; }
+    .ghost { background: #f9fafb; color: var(--text); border-color: var(--line); }
+    .danger { background: var(--danger-soft); color: var(--danger); border-color: #fecdd3; }
+    .helper,.output,.chat-box {
+      border-radius: 12px; padding: 12px; overflow: auto;
+    }
+    .helper { background: #f8f8fb; border: 1px dashed #cfd3dc; min-height: 140px; white-space: pre-wrap; font-size: 13px; }
+    .output { background: #141821; color: #e5e7eb; min-height: 140px; white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .chat-box { background: #fafbfc; border: 1px solid var(--line); min-height: 220px; max-height: 420px; }
+    .chat-message { margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; white-space: pre-wrap; line-height: 1.45; font-size: 14px; }
+    .chat-message.user { background: var(--purple-soft); border: 1px solid #e2d8f2; }
+    .chat-message.assistant { background: white; border: 1px solid var(--line); }
+    .metric { background: linear-gradient(180deg,#fff 0%,#faf8fd 100%); border: 1px solid #e2d8f2; border-radius: 16px; padding: 16px; }
+    .metric-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+    .metric-value { font-size: 30px; font-weight: 700; color: var(--purple); margin-bottom: 4px; }
+    .metric-sub { color: #4b5563; font-size: 12px; line-height: 1.4; }
+    .tab-btn { background: #f8fafc; color: #4b5563; border: 1px solid var(--line); }
+    .tab-btn.active { background: var(--purple); color: white; border-color: var(--purple); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .item { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .item-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .item-main { flex: 1; min-width: 0; }
+    .item-text { font-size: 14px; line-height: 1.45; word-break: break-word; font-weight: 700; margin: 0 0 6px 0; }
+    .item-meta { color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .checks { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; font-size: 12px; flex-shrink: 0; }
+    .checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; opacity: .6; padding: 4px 6px; border-radius: 999px; }
+    .checks label.active-bucket { opacity: 1; background: var(--purple-soft); color: var(--purple); box-shadow: inset 0 0 0 1px #d9c7f1; }
+    .checks label.active-done { opacity: 1; background: var(--success-soft); color: var(--success); box-shadow: inset 0 0 0 1px #86efac; }
+    .checks label.delete-label:hover { opacity: 1; background: var(--danger-soft); color: var(--danger); box-shadow: inset 0 0 0 1px #fecaca; }
+    .checks input { width: 14px; height: 14px; margin: 0; accent-color: var(--purple); }
+    .status { margin-top: 10px; color: var(--muted); font-size: 13px; }
+    .done-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .done-date { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .hidden { display: none; }
+    .warning { background: #f8f8fb; border: 1px solid #d9c7f1; color: #553c76; border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.45; margin-top: 12px; }
+    @media (max-width: 1200px) { .metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 1000px) {
+      .grid-2,.split,.metric-grid { grid-template-columns: 1fr; }
+      .item-row { flex-direction: column; align-items: flex-start; }
+      .checks { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <h1>Triage Workflow</h1>
+      <div class="sub">Stable local HTML app with tabs, metrics, file save/open, disk autosave after file selection, and chat with a local Gemma model through Ollama.</div>
+      <div class="warning">This version is set up for the simple local proxy flow. Run a local proxy on <strong>http://localhost:8080</strong> that forwards requests to Ollama at <strong>http://localhost:8080/api/generate</strong>. Example model name: <strong>gemma3:4b</strong>.</div>
+    </div>
+
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <h2>Inbox</h2>
+          <div class="sub">Paste one raw note per line, clean it, then add it to the workflow.</div>
+          <textarea id="inboxInput" placeholder="Follow up IB PSRB&#10;idea simplify NPI review&#10;waiting on hiring approval"></textarea>
+          <div class="actions">
+            <button class="primary" id="cleanInboxBtn">Clean Inbox</button>
+            <button class="secondary" id="addInboxBtn">Add to Workflow</button>
+            <button class="ghost" id="loadDemoBtn">Load Demo</button>
+            <button class="danger" id="clearAllBtn">Clear All</button>
+            <button class="ghost" id="undoDeleteBtn">Undo Delete</button>
+          </div>
+          <div class="status" id="statusText">Ready.</div>
+        </div>
+        <div>
+          <h2>Cleaned Actions</h2>
+          <div class="helper" id="cleanedOutput">No cleaned output yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <h2>Data File</h2>
+          <div class="sub">Choose a JSON file once, then the app auto-saves changes to disk for the session.</div>
+          <div class="actions" style="margin-top:0;">
+            <button class="ghost" id="openDataBtn">Open Data File</button>
+            <button class="secondary" id="saveDataBtn">Save Data File</button>
+            <button class="secondary" id="saveDataAsBtn">Save Data As</button>
+            <button class="ghost" id="exportBackupBtn">Export Backup</button>
+            <button class="ghost" id="importBackupBtn">Import Backup</button>
+            <input id="importBackupFile" type="file" accept="application/json" class="hidden" />
+          </div>
+        </div>
+        <div>
+          <h2>Local LLM Settings</h2>
+          <div class="sub">These settings are saved with the app state.</div>
+          <input id="ollamaUrlInput" type="text" value="http://localhost:8080" placeholder="Ollama URL" />
+          <div style="height:10px"></div>
+          <input id="modelInput" type="text" value="gemma3:4b" placeholder="Model name" />
+          <div class="actions">
+            <button class="ghost" id="testConnectionBtn">Test Connection</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Dashboard</h2>
+      <div class="sub">Current count, added in past 1 week, and completed in past 1 week.</div>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-label">Today</div><div class="metric-value" id="metricTodayCount">0</div><div class="metric-sub" id="metricTodaySub">Added 0 this week · Completed 0 this week</div></div>
+        <div class="metric"><div class="metric-label">Strategic</div><div class="metric-value" id="metricStrategicCount">0</div><div class="metric-sub" id="metricStrategicSub">Added 0 this week · Completed 0 this week</div></div>
+        <div class="metric"><div class="metric-label">Scheduled</div><div class="metric-value" id="metricScheduledCount">0</div><div class="metric-sub" id="metricScheduledSub">Added 0 this week · Completed 0 this week</div></div>
+        <div class="metric"><div class="metric-label">Waiting</div><div class="metric-value" id="metricWaitingCount">0</div><div class="metric-sub" id="metricWaitingSub">Added 0 this week · Completed 0 this week</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="actions" style="margin-top:0; margin-bottom:12px;">
+        <button class="ghost" id="toggleDoneBtn">Show Done List</button>
+        <button class="secondary" id="generateReportBtn">Generate Report</button>
+        <button class="secondary" id="copyReportBtn">Copy Report</button>
+        <button class="primary" id="generatePlanBtn">Generate Daily Plan</button>
+        <button class="secondary" id="copyMarkdownBtn">Copy Obsidian Markdown</button>
+      </div>
+      <div id="donePanel" class="hidden">
+        <h2>Done</h2>
+        <div class="sub">Completed actions with completion dates.</div>
+        <div id="doneList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Task Views <span style="font-size:12px; font-weight:400; color:#6b7280;">Key: T | S | ST | W | DN | X</span></h2>
+      <div class="sub">Each tab shows one category and includes when the task was added and updated.</div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="today">Today</button>
+        <button class="tab-btn" data-tab="strategic">Strategic</button>
+        <button class="tab-btn" data-tab="scheduled">Scheduled</button>
+        <button class="tab-btn" data-tab="waiting">Waiting</button>
+      </div>
+      <div class="tab-panel active" id="tab-today"><div id="todayList"></div></div>
+      <div class="tab-panel" id="tab-strategic"><div id="strategicList"></div></div>
+      <div class="tab-panel" id="tab-scheduled"><div id="scheduledList"></div></div>
+      <div class="tab-panel" id="tab-waiting"><div id="waitingList"></div></div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <h2>Daily Plan</h2>
+        <div class="output" id="planOutput">No plan generated yet.</div>
+      </div>
+      <div class="card">
+        <h2>Report</h2>
+        <div class="sub">Summary of done, strategic, waiting, and scheduled items.</div>
+        <div class="output" id="reportOutput">No report generated yet.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Chat with My Data</h2>
+      <div class="sub">Uses your local Ollama-hosted Gemma model. Chat is saved with the app state.</div>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="actions"><textarea id="chatInput" placeholder="Ask something like: What should I focus on today?" style="min-height:90px;"></textarea></div>
+      <div class="actions">
+        <button class="primary" id="sendChatBtn">Send</button>
+        <button class="ghost" id="clearChatBtn">Clear Chat</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'triage-workflow-gemma-local-stable-v1';
+    let dataFileHandle = null;
+
+    function defaultState() {
+      return {
+        items: [], cleanedText: '', showDone: false, deletedItems: [], reportText: '', planText: '',
+        activeTab: 'today', chat: [],
+        settings: { ollamaUrl: 'http://localhost:8080', model: 'gemma3:4b' }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(defaultState(), parsed, {
+          settings: Object.assign(defaultState().settings, parsed.settings || {})
+        });
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    const state = loadState();
+
+    const els = {
+      inboxInput: document.getElementById('inboxInput'), cleanInboxBtn: document.getElementById('cleanInboxBtn'), addInboxBtn: document.getElementById('addInboxBtn'), loadDemoBtn: document.getElementById('loadDemoBtn'), clearAllBtn: document.getElementById('clearAllBtn'), undoDeleteBtn: document.getElementById('undoDeleteBtn'), statusText: document.getElementById('statusText'), cleanedOutput: document.getElementById('cleanedOutput'),
+      openDataBtn: document.getElementById('openDataBtn'), saveDataBtn: document.getElementById('saveDataBtn'), saveDataAsBtn: document.getElementById('saveDataAsBtn'), exportBackupBtn: document.getElementById('exportBackupBtn'), importBackupBtn: document.getElementById('importBackupBtn'), importBackupFile: document.getElementById('importBackupFile'),
+      ollamaUrlInput: document.getElementById('ollamaUrlInput'), modelInput: document.getElementById('modelInput'), testConnectionBtn: document.getElementById('testConnectionBtn'),
+      metricTodayCount: document.getElementById('metricTodayCount'), metricStrategicCount: document.getElementById('metricStrategicCount'), metricScheduledCount: document.getElementById('metricScheduledCount'), metricWaitingCount: document.getElementById('metricWaitingCount'), metricTodaySub: document.getElementById('metricTodaySub'), metricStrategicSub: document.getElementById('metricStrategicSub'), metricScheduledSub: document.getElementById('metricScheduledSub'), metricWaitingSub: document.getElementById('metricWaitingSub'),
+      toggleDoneBtn: document.getElementById('toggleDoneBtn'), donePanel: document.getElementById('donePanel'), doneList: document.getElementById('doneList'),
+      todayList: document.getElementById('todayList'), strategicList: document.getElementById('strategicList'), scheduledList: document.getElementById('scheduledList'), waitingList: document.getElementById('waitingList'),
+      generatePlanBtn: document.getElementById('generatePlanBtn'), copyMarkdownBtn: document.getElementById('copyMarkdownBtn'), planOutput: document.getElementById('planOutput'), generateReportBtn: document.getElementById('generateReportBtn'), copyReportBtn: document.getElementById('copyReportBtn'), reportOutput: document.getElementById('reportOutput'),
+      chatBox: document.getElementById('chatBox'), chatInput: document.getElementById('chatInput'), sendChatBtn: document.getElementById('sendChatBtn'), clearChatBtn: document.getElementById('clearChatBtn'),
+      tabButtons: Array.from(document.querySelectorAll('.tab-btn')),
+      tabPanels: { today: document.getElementById('tab-today'), strategic: document.getElementById('tab-strategic'), scheduled: document.getElementById('tab-scheduled'), waiting: document.getElementById('tab-waiting') }
+    };
+
+    function setStatus(text) { els.statusText.textContent = text; }
+    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function uid() { return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+    function escapeHtml(v) { return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function formatDate(iso) { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+    function daysAgo(iso) { return (Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24); }
+
+    function getDataPayload() { return { version: 1, exportedAt: new Date().toISOString(), state: state }; }
+
+    async function saveWithPicker(existingHandle, suggestedName, payload) {
+      if (!window.showSaveFilePicker) return null;
+      const handle = existingHandle || await window.showSaveFilePicker({ suggestedName, types: [{ description: 'JSON Files', accept: { 'application/json': ['.json'] } }] });
+      const writable = await handle.createWritable();
+      await writable.write(JSON.stringify(payload, null, 2));
+      await writable.close();
+      return handle;
+    }
+
+    async function saveCurrentDataToDisk(saveAs) {
+      if (!window.showSaveFilePicker) {
+        downloadJson('triage-data.json', getDataPayload());
+        return;
+      }
+      dataFileHandle = await saveWithPicker(saveAs ? null : dataFileHandle, 'triage-data.json', getDataPayload());
+    }
+
+    async function persistAll(quiet) {
+      saveLocal();
+      if (dataFileHandle) {
+        try {
+          await saveCurrentDataToDisk(false);
+          if (!quiet) setStatus('Saved to disk.');
+        } catch (e) {
+          if (!quiet) setStatus('Saved locally, but disk save failed.');
+        }
+      } else if (!quiet) {
+        setStatus('Saved locally. Choose Save Data As to enable disk save.');
+      }
+    }
+
+    async function openWithPicker() {
+      const [handle] = await window.showOpenFilePicker({ types: [{ description: 'JSON Files', accept: { 'application/json': ['.json'] } }], multiple: false });
+      const file = await handle.getFile();
+      return { handle: handle, text: await file.text() };
+    }
+
+    function downloadJson(filename, payload) {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function cleanupLine(line) {
+      let text = String(line || '').trim();
+      if (!text) return '';
+      text = text.replace(/^[-*]\s*/, '').replace(/^idea\s*:?/i, '').replace(/^waiting on\s+/i, 'Follow up on ').replace(/^follow up\s+/i, 'Follow up with ').replace(/^prepare\s+/i, 'Prepare ').replace(/^review\s+/i, 'Review ').replace(/^simplify\s+/i, 'Simplify ').replace(/^send\s+/i, 'Send ').replace(/^draft\s+/i, 'Draft ').replace(/^check\s+/i, 'Check ').replace(/^confirm\s+/i, 'Confirm ');
+      if (text) text = text.charAt(0).toUpperCase() + text.slice(1);
+      if (!/^(Follow up|Prepare|Review|Schedule|Draft|Send|Confirm|Align|Create|Update|Close|Simplify|Document|Define|Check|Resolve|Complete)/i.test(text)) text = 'Review ' + text.charAt(0).toLowerCase() + text.slice(1);
+      return text;
+    }
+
+    function cleanInboxText() {
+      const cleaned = (els.inboxInput.value || '').split('\n').map(cleanupLine).filter(Boolean).join('\n');
+      state.cleanedText = cleaned;
+      els.cleanedOutput.textContent = cleaned || 'No cleaned output yet.';
+      if (cleaned) els.inboxInput.value = cleaned;
+      persistAll(true);
+      setStatus(cleaned ? 'Cleaned raw tasks into action statements.' : 'Nothing to clean.');
+    }
+
+    function addLinesToWorkflow(text) {
+      String(text || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean).forEach(function(line) {
+        state.items.unshift({ id: uid(), text: line.replace(/^[-*]\s*/, ''), bucket: 'Today', done: false, completedAt: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+      });
+      state.cleanedText = text;
+      persistAll(true);
+      render();
+    }
+
+    function activateTab(tab) {
+      state.activeTab = tab;
+      els.tabButtons.forEach(function(btn){ btn.classList.toggle('active', btn.getAttribute('data-tab') === tab); });
+      Object.keys(els.tabPanels).forEach(function(k){ els.tabPanels[k].classList.toggle('active', k === tab); });
+      saveLocal();
+    }
+
+    function countStats(bucket) {
+      return {
+        activeCount: state.items.filter(function(i){ return !i.done && i.bucket === bucket; }).length,
+        addedWeek: state.items.filter(function(i){ return i.bucket === bucket && i.createdAt && daysAgo(i.createdAt) <= 7; }).length,
+        completedWeek: state.items.filter(function(i){ return i.bucket === bucket && i.done && i.completedAt && daysAgo(i.completedAt) <= 7; }).length
+      };
+    }
+
+    function renderDashboard() {
+      const a = countStats('Today'), b = countStats('Strategic'), c = countStats('Scheduled'), d = countStats('Waiting');
+      els.metricTodayCount.textContent = a.activeCount; els.metricStrategicCount.textContent = b.activeCount; els.metricScheduledCount.textContent = c.activeCount; els.metricWaitingCount.textContent = d.activeCount;
+      els.metricTodaySub.textContent = 'Added ' + a.addedWeek + ' this week · Completed ' + a.completedWeek + ' this week';
+      els.metricStrategicSub.textContent = 'Added ' + b.addedWeek + ' this week · Completed ' + b.completedWeek + ' this week';
+      els.metricScheduledSub.textContent = 'Added ' + c.addedWeek + ' this week · Completed ' + c.completedWeek + ' this week';
+      els.metricWaitingSub.textContent = 'Added ' + d.addedWeek + ' this week · Completed ' + d.completedWeek + ' this week';
+    }
+
+    function renderCategoryList(target, items) {
+      target.innerHTML = '';
+      if (!items.length) { target.innerHTML = '<div class="sub">No items yet.</div>'; return; }
+      items.forEach(function(item) {
+        const div = document.createElement('div'); div.className = 'item';
+        div.innerHTML = '<div class="item-row">' +
+          '<div class="item-main"><div class="item-text">' + escapeHtml(item.text) + '</div><div class="item-meta">Added: ' + escapeHtml(formatDate(item.createdAt)) + (item.updatedAt ? ' · Updated: ' + escapeHtml(formatDate(item.updatedAt)) : '') + '</div></div>' +
+          '<div class="checks">' +
+          '<label class="' + (item.bucket === 'Today' ? 'active-bucket' : '') + '"><input type="checkbox" data-id="' + item.id + '" data-kind="bucket" data-value="Today" ' + (item.bucket === 'Today' ? 'checked' : '') + '> T</label>' +
+          '<label class="' + (item.bucket === 'Strategic' ? 'active-bucket' : '') + '"><input type="checkbox" data-id="' + item.id + '" data-kind="bucket" data-value="Strategic" ' + (item.bucket === 'Strategic' ? 'checked' : '') + '> S</label>' +
+          '<label class="' + (item.bucket === 'Scheduled' ? 'active-bucket' : '') + '"><input type="checkbox" data-id="' + item.id + '" data-kind="bucket" data-value="Scheduled" ' + (item.bucket === 'Scheduled' ? 'checked' : '') + '> ST</label>' +
+          '<label class="' + (item.bucket === 'Waiting' ? 'active-bucket' : '') + '"><input type="checkbox" data-id="' + item.id + '" data-kind="bucket" data-value="Waiting" ' + (item.bucket === 'Waiting' ? 'checked' : '') + '> W</label>' +
+          '<label class="' + (item.done ? 'active-done' : '') + '"><input type="checkbox" data-id="' + item.id + '" data-kind="done" ' + (item.done ? 'checked' : '') + '> DN</label>' +
+          '<label class="delete-label"><input type="checkbox" data-id="' + item.id + '" data-kind="delete"> X</label>' +
+          '</div></div>';
+        target.appendChild(div);
+      });
+    }
+
+    function renderDoneList() {
+      els.donePanel.classList.toggle('hidden', !state.showDone);
+      els.toggleDoneBtn.textContent = state.showDone ? 'Hide Done List' : 'Show Done List';
+      const items = state.items.filter(function(i){ return i.done; }).sort(function(a,b){ return new Date(b.completedAt) - new Date(a.completedAt); });
+      els.doneList.innerHTML = items.length ? '' : '<div class="sub">No completed items yet.</div>';
+      items.forEach(function(item) {
+        const div = document.createElement('div'); div.className = 'done-item';
+        div.innerHTML = '<div><strong>' + escapeHtml(item.text) + '</strong></div><div class="done-date">Completed: ' + escapeHtml(formatDate(item.completedAt)) + '</div>';
+        els.doneList.appendChild(div);
+      });
+    }
+
+    function generatePlan() {
+      const today = state.items.filter(function(i){ return !i.done && i.bucket === 'Today'; });
+      const strategic = state.items.filter(function(i){ return !i.done && i.bucket === 'Strategic'; });
+      const scheduled = state.items.filter(function(i){ return !i.done && i.bucket === 'Scheduled'; });
+      const waiting = state.items.filter(function(i){ return !i.done && i.bucket === 'Waiting'; });
+      const lines = ['DAILY PLAN','','Top 3'];
+      if (today.length) today.slice(0,3).forEach(function(item, idx){ lines.push((idx+1) + '. ' + item.text); }); else lines.push('- None selected');
+      lines.push('','Strategic'); lines.push(strategic.length ? '- ' + strategic[0].text : '- None selected');
+      lines.push('','Scheduled'); if (scheduled.length) scheduled.slice(0,3).forEach(function(i){ lines.push('- ' + i.text); }); else lines.push('- None selected');
+      lines.push('','Waiting'); if (waiting.length) waiting.slice(0,3).forEach(function(i){ lines.push('- ' + i.text); }); else lines.push('- None selected');
+      state.planText = lines.join('\n'); els.planOutput.textContent = state.planText; persistAll(true); setStatus('Generated daily plan.');
+    }
+
+    function generateReport() {
+      const done = state.items.filter(function(i){ return i.done; }).sort(function(a,b){ return new Date(b.completedAt)-new Date(a.completedAt); });
+      const strategic = state.items.filter(function(i){ return !i.done && i.bucket === 'Strategic'; });
+      const waiting = state.items.filter(function(i){ return !i.done && i.bucket === 'Waiting'; });
+      const scheduled = state.items.filter(function(i){ return !i.done && i.bucket === 'Scheduled'; });
+      const lines = ['REPORT','','Done Summary'];
+      if (done.length) done.forEach(function(i){ lines.push('- ' + i.text + ' | Completed: ' + formatDate(i.completedAt)); }); else lines.push('- No completed items');
+      lines.push('','Strategic Summary'); if (strategic.length) strategic.forEach(function(i){ lines.push('- ' + i.text); }); else lines.push('- No strategic items');
+      lines.push('','Waiting Summary'); if (waiting.length) waiting.forEach(function(i){ lines.push('- ' + i.text); }); else lines.push('- No waiting items');
+      lines.push('','Scheduled Summary'); if (scheduled.length) scheduled.forEach(function(i){ lines.push('- ' + i.text); }); else lines.push('- No scheduled items');
+      state.reportText = lines.join('\n'); els.reportOutput.textContent = state.reportText; persistAll(true); setStatus('Generated report.');
+    }
+
+    function buildMarkdown() {
+      function bucket(name) { return state.items.filter(function(i){ return !i.done && i.bucket === name; }); }
+      const done = state.items.filter(function(i){ return i.done; });
+      return ['# Daily Command Center','','## Today', bucket('Today').length ? bucket('Today').map(function(i){ return '- [ ] ' + i.text; }).join('\n') : '- [ ]','','## Strategic', bucket('Strategic').length ? bucket('Strategic').map(function(i){ return '- [ ] ' + i.text; }).join('\n') : '- [ ]','','## Scheduled', bucket('Scheduled').length ? bucket('Scheduled').map(function(i){ return '- [ ] ' + i.text; }).join('\n') : '- [ ]','','## Waiting', bucket('Waiting').length ? bucket('Waiting').map(function(i){ return '- [ ] ' + i.text; }).join('\n') : '- [ ]','','## Done', done.length ? done.map(function(i){ return '- [x] ' + i.text + ' (' + formatDate(i.completedAt) + ')'; }).join('\n') : '- [x]'].join('\n');
+    }
+
+    function renderChat() {
+      els.chatBox.innerHTML = state.chat.length ? '' : '<div class="sub">No messages yet.</div>';
+      state.chat.forEach(function(msg){ const div = document.createElement('div'); div.className = 'chat-message ' + msg.role; div.textContent = msg.content; els.chatBox.appendChild(div); });
+      els.chatBox.scrollTop = els.chatBox.scrollHeight;
+    }
+
+    function buildDataContext() {
+      const groups = ['Today','Strategic','Scheduled','Waiting'];
+      const parts = [];
+      groups.forEach(function(name){
+        parts.push(name + ':');
+        const items = state.items.filter(function(t){ return !t.done && t.bucket === name; });
+        if (items.length) items.forEach(function(t){ parts.push('- ' + t.text + ' | added=' + (t.createdAt || '')); }); else parts.push('- none');
+        parts.push('');
+      });
+      parts.push('Done:');
+      const done = state.items.filter(function(t){ return t.done; }).slice(0,20);
+      if (done.length) done.forEach(function(t){ parts.push('- ' + t.text + ' | completed=' + (t.completedAt || '')); }); else parts.push('- none');
+      return parts.join('\n');
+    }
+
+    async function callOllama(prompt) {
+      const baseUrl = (els.ollamaUrlInput.value || 'http://localhost:8080').trim().replace(/\/$/, '');
+      const model = (els.modelInput.value || 'gemma3:4b').trim();
+      state.settings.ollamaUrl = baseUrl; state.settings.model = model; saveLocal();
+      const res = await fetch(baseUrl + '/ollama', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: model, prompt: prompt, stream: false }) });
+      if (!res.ok) throw new Error(await res.text() || ('Request failed: ' + res.status));
+      return res.json();
+    }
+
+    async function sendChat() {
+      const question = (els.chatInput.value || '').trim();
+      if (!question) { setStatus('Enter a chat question first.'); return; }
+      state.chat.push({ role: 'user', content: question, createdAt: new Date().toISOString() });
+      els.chatInput.value = ''; await persistAll(true); renderChat(); setStatus('Sending to local Gemma...');
+      try {
+        const payload = ['You are a concise workflow assistant.','Use only the task data below and the user question.','','Task data:',buildDataContext(),'','Question:',question].join('\n');
+        const data = await callOllama(payload);
+        state.chat.push({ role: 'assistant', content: data.response || 'No answer returned.', createdAt: new Date().toISOString() });
+        await persistAll(true); renderChat(); setStatus('Received local model response.');
+      } catch (err) {
+        state.chat.push({ role: 'assistant', content: 'Error: ' + err.message, createdAt: new Date().toISOString() });
+        await persistAll(true); renderChat(); setStatus('Local model request failed.');
+      }
+    }
+
+    async function testConnection() {
+      try { setStatus('Testing local Ollama connection...'); const data = await callOllama('Reply with exactly: Connection OK'); setStatus((data.response || '').trim() || 'No response from model.'); } catch (err) { setStatus('Connection failed: ' + err.message); }
+    }
+
+    function importPayload(text) {
+      const parsed = JSON.parse(text); const nextState = parsed.state || parsed;
+      Object.assign(state, defaultState(), nextState, { settings: Object.assign(defaultState().settings, nextState.settings || {}) });
+      saveLocal(); render();
+    }
+
+    function hydrate() {
+      els.cleanedOutput.textContent = state.cleanedText || 'No cleaned output yet.';
+      els.planOutput.textContent = state.planText || 'No plan generated yet.';
+      els.reportOutput.textContent = state.reportText || 'No report generated yet.';
+      els.ollamaUrlInput.value = state.settings.ollamaUrl || 'http://localhost:8080';
+      els.modelInput.value = state.settings.model || 'gemma3:4b';
+      activateTab(state.activeTab || 'today');
+      renderChat();
+    }
+
+    function render() {
+      hydrate();
+      const active = state.items.filter(function(i){ return !i.done; });
+      renderCategoryList(els.todayList, active.filter(function(i){ return i.bucket === 'Today'; }));
+      renderCategoryList(els.strategicList, active.filter(function(i){ return i.bucket === 'Strategic'; }));
+      renderCategoryList(els.scheduledList, active.filter(function(i){ return i.bucket === 'Scheduled'; }));
+      renderCategoryList(els.waitingList, active.filter(function(i){ return i.bucket === 'Waiting'; }));
+      renderDoneList(); renderDashboard();
+    }
+
+    document.addEventListener('change', async function(event) {
+      const input = event.target; if (!input || input.type !== 'checkbox') return;
+      const id = input.getAttribute('data-id'); const kind = input.getAttribute('data-kind');
+      const item = state.items.find(function(entry){ return entry.id === id; }); if (!item) return;
+      if (kind === 'bucket') { item.bucket = input.getAttribute('data-value'); item.updatedAt = new Date().toISOString(); await persistAll(true); render(); return; }
+      if (kind === 'done' && input.checked) { item.done = true; item.completedAt = new Date().toISOString(); item.updatedAt = new Date().toISOString(); await persistAll(true); render(); return; }
+      if (kind === 'delete' && input.checked) { state.deletedItems.unshift(Object.assign({}, item)); state.deletedItems = state.deletedItems.slice(0,20); state.items = state.items.filter(function(entry){ return entry.id !== id; }); await persistAll(true); render(); }
+    });
+
+    els.cleanInboxBtn.addEventListener('click', function(){ cleanInboxText(); });
+    els.addInboxBtn.addEventListener('click', function(){ if (!els.inboxInput.value.trim()) return; addLinesToWorkflow(els.inboxInput.value); els.inboxInput.value = ''; setStatus('Added items to workflow.'); });
+    els.loadDemoBtn.addEventListener('click', function(){ els.inboxInput.value = ['follow up IB team on PSRB inputs','prepare roadmap slides for quarterly connect','idea simplify NPI review cadence','waiting on hiring approval from finance'].join('\n'); setStatus('Loaded demo items.'); });
+    els.clearAllBtn.addEventListener('click', async function(){ if (!window.confirm('Clear all items, report, plan, cleaned output, and chat?')) return; Object.assign(state, defaultState()); els.inboxInput.value = ''; await persistAll(true); render(); setStatus('Cleared all items.'); });
+    els.undoDeleteBtn.addEventListener('click', async function(){ if (!state.deletedItems.length) { setStatus('Nothing to undo.'); return; } state.items.unshift(state.deletedItems.shift()); await persistAll(true); render(); setStatus('Restored deleted item.'); });
+    els.toggleDoneBtn.addEventListener('click', async function(){ state.showDone = !state.showDone; await persistAll(true); renderDoneList(); });
+    els.generateReportBtn.addEventListener('click', function(){ generateReport(); });
+    els.copyReportBtn.addEventListener('click', function(){ navigator.clipboard.writeText(state.reportText || 'No report generated yet.').then(function(){ setStatus('Copied report.'); }).catch(function(){ setStatus('Could not copy report.'); }); });
+    els.generatePlanBtn.addEventListener('click', function(){ generatePlan(); });
+    els.copyMarkdownBtn.addEventListener('click', function(){ navigator.clipboard.writeText(buildMarkdown()).then(function(){ setStatus('Copied Obsidian markdown.'); }).catch(function(){ setStatus('Could not copy markdown.'); }); });
+    els.sendChatBtn.addEventListener('click', function(){ sendChat(); });
+    els.clearChatBtn.addEventListener('click', async function(){ state.chat = []; await persistAll(true); renderChat(); setStatus('Cleared chat history.'); });
+    els.testConnectionBtn.addEventListener('click', function(){ testConnection(); });
+
+    els.openDataBtn.addEventListener('click', async function(){
+      try {
+        if (window.showOpenFilePicker) { const opened = await openWithPicker(); dataFileHandle = opened.handle; importPayload(opened.text); setStatus('Loaded data file. Auto-save is enabled for this session.'); }
+        else { els.importBackupFile.click(); }
+      } catch (e) { setStatus('Open data file cancelled or failed.'); }
+    });
+    els.saveDataBtn.addEventListener('click', async function(){
+      try {
+        if (window.showSaveFilePicker) { await saveCurrentDataToDisk(false); setStatus('Saved data file to disk.'); }
+        else { downloadJson('triage-data.json', getDataPayload()); setStatus('Downloaded data backup.'); }
+      } catch (e) { setStatus('Save data file cancelled or failed.'); }
+    });
+    els.saveDataAsBtn.addEventListener('click', async function(){
+      try {
+        if (window.showSaveFilePicker) { await saveCurrentDataToDisk(true); setStatus('Saved data file to disk. Auto-save is enabled for this session.'); }
+        else { downloadJson('triage-data.json', getDataPayload()); setStatus('Downloaded data backup.'); }
+      } catch (e) { setStatus('Save data as cancelled or failed.'); }
+    });
+    els.exportBackupBtn.addEventListener('click', function(){ downloadJson('triage-data.json', getDataPayload()); setStatus('Downloaded data backup.'); });
+    els.importBackupBtn.addEventListener('click', function(){ els.importBackupFile.click(); });
+    els.importBackupFile.addEventListener('change', function(){ const file = els.importBackupFile.files && els.importBackupFile.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(){ try { importPayload(String(reader.result || '{}')); setStatus('Loaded data file.'); } catch(e) { setStatus('Import failed. Invalid JSON file.'); } }; reader.readAsText(file); els.importBackupFile.value = ''; });
+    els.ollamaUrlInput.addEventListener('input', function(){ state.settings.ollamaUrl = els.ollamaUrlInput.value; saveLocal(); });
+    els.modelInput.addEventListener('input', function(){ state.settings.model = els.modelInput.value; saveLocal(); });
+    els.tabButtons.forEach(function(btn){ btn.addEventListener('click', function(){ activateTab(btn.getAttribute('data-tab')); }); });
+
+    render();
+  </script>
+</body>
+</html>

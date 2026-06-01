@@ -1,0 +1,66 @@
+LoggedAt,Event,TaskID,Text,Category,AddedAt,CompletedAt
+2026-05-26T10:06:07,added,qt7u8igmohhmc1v,Completed sample item,done,2026-04-27T17:45:06.691Z,
+2026-05-26T10:06:07,completed,qt7u8igmohhmc1v,Completed sample item,done,2026-04-27T17:45:06.691Z,2026-04-27T17:45:06.691Z
+2026-05-26T10:06:07,added,qabzfrhmohhnzff,"Actions to close with Jyoti (CVIS WWPP direction, WWTP strategy, Org actions)[Jyoti]",done,2026-04-27T17:46:23.643Z,
+2026-05-26T10:06:07,completed,qabzfrhmohhnzff,"Actions to close with Jyoti (CVIS WWPP direction, WWTP strategy, Org actions)[Jyoti]",done,2026-04-27T17:46:23.643Z,2026-05-06T08:22:14.910Z
+2026-05-26T10:06:07,added,b63ephvmoijs9f7,Schedule Jyoti connect,done,2026-04-28T11:33:28.627Z,
+2026-05-26T10:06:07,completed,b63ephvmoijs9f7,Schedule Jyoti connect,done,2026-04-28T11:33:28.627Z,2026-04-28T15:19:00.466Z
+2026-05-26T10:06:07,added,qqqr173moijs9f7,Schedule Karley connect,done,2026-04-28T11:33:28.627Z,
+2026-05-26T10:06:07,completed,qqqr173moijs9f7,Schedule Karley connect,done,2026-04-28T11:33:28.627Z,2026-04-28T15:18:56.989Z
+2026-05-26T10:06:07,added,baact1mmoijsu99,Get IRC appointment,done,2026-04-28T11:33:55.629Z,
+2026-05-26T10:06:07,completed,baact1mmoijsu99,Get IRC appointment,done,2026-04-28T11:33:55.629Z,2026-04-28T15:18:59.303Z
+2026-05-26T10:06:07,added,7on2n9dmoirw5mn,Create the WWTP presentation for Next week,done,2026-04-28T15:20:27.263Z,
+2026-05-26T10:06:07,completed,7on2n9dmoirw5mn,Create the WWTP presentation for Next week,done,2026-04-28T15:20:27.263Z,2026-05-06T08:22:04.034Z
+2026-05-26T10:06:07,added,c8b28jzmoj5i2kz,Post CVUS Role,done,2026-04-28T21:41:24.755Z,
+2026-05-26T10:06:07,completed,c8b28jzmoj5i2kz,Post CVUS Role,done,2026-04-28T21:41:24.755Z,2026-05-18T21:52:17.886Z
+2026-05-26T10:06:07,added,acs021zmoj5ns8u,Close CVIS WWTP strategy,done,2026-04-28T21:45:51.294Z,
+2026-05-26T10:06:07,completed,acs021zmoj5ns8u,Close CVIS WWTP strategy,done,2026-04-28T21:45:51.294Z,2026-05-26T04:33:18.481Z
+2026-05-26T10:06:07,added,ha2tez0moj5ns8u,Operationalize Rishi's charter,strategic,2026-04-28T21:45:51.294Z,
+2026-05-26T10:06:07,added,e1y8cxfmoj5ns8u,Define Team Priorities,strategic,2026-04-28T21:45:51.294Z,
+2026-05-26T10:06:07,added,38ox7e0moj5ns8u,Review WWTP actions from Nic,done,2026-04-28T21:45:51.294Z,
+2026-05-26T10:06:07,completed,38ox7e0moj5ns8u,Review WWTP actions from Nic,done,2026-04-28T21:45:51.294Z,2026-05-06T08:21:24.718Z
+2026-05-26T10:06:07,added,9wezonjmotsfqlq,"Create the NPI tracker, Send John Barlow like emails",strategic,2026-05-06T08:21:08.846Z,
+2026-05-26T10:06:07,added,27op3hkmotsfqlq,Define WWTP AVS plan,done,2026-05-06T08:21:08.846Z,
+2026-05-26T10:06:07,completed,27op3hkmotsfqlq,Define WWTP AVS plan,done,2026-05-06T08:21:08.846Z,2026-05-26T04:32:52.781Z
+2026-05-26T10:06:07,added,b4sd5vgmotsgq0k,Start CVIS full WWTP/Technology strategy,strategic,2026-05-06T08:21:54.740Z,
+2026-05-26T10:06:07,added,t3egbuumotshft0,Make China org moves,today,2026-05-06T08:22:28.164Z,
+2026-05-26T10:06:07,added,hmkcym0motsie30,Understand ICAR portfolio and products,strategic,2026-05-06T08:23:12.588Z,
+2026-05-26T10:06:07,added,pdwv2n8motveexs,Review budget and set up ARC Ops,strategic,2026-05-06T09:44:05.920Z,
+2026-05-26T10:06:07,added,x5xdr84motvj0hz,Create CVIS Engineering DL. and leadership DL,strategic,2026-05-06T09:47:40.487Z,
+2026-05-26T10:06:07,added,sjfl8yrmozpd6ua,"Make org changes, China, CCP team",today,2026-05-10T11:41:48.130Z,
+2026-05-26T10:06:07,added,v5h1l7empbrne9z,Create AI productivity charter,strategic,2026-05-18T22:18:57.671Z,
+2026-05-26T10:06:07,added,g2gwrhbmpbrwplh,Prepare for May townhall,today,2026-05-18T22:26:12.245Z,
+2026-05-26T10:06:07,added,9oppv35mpcnyd2e,Send Digital email to Jyoti and GMS,done,2026-05-19T13:23:17.030Z,
+2026-05-26T10:06:07,completed,9oppv35mpcnyd2e,Send Digital email to Jyoti and GMS,done,2026-05-19T13:23:17.030Z,2026-05-21T18:37:24.755Z
+2026-05-26T10:06:07,added,nx6ue8hmpcoiv02,"Create Hiring and T&L process, op mechs",today,2026-05-19T13:39:13.394Z,
+2026-05-26T10:06:07,added,q3lstdhmpftu98d,Start CVUS interviews,scheduled,2026-05-21T18:31:21.661Z,
+2026-05-26T10:06:07,added,gf21kysmpftu98d,IGS China email,today,2026-05-21T18:31:21.661Z,
+2026-05-26T10:06:07,added,dl7f5wvmpftu98d,Capture notes from AVS WWTP,scheduled,2026-05-21T18:31:21.661Z,
+2026-05-26T10:06:07,added,dxurhd0mpfu2a1f,Land Digital story,strategic,2026-05-21T18:37:35.955Z,
+2026-05-26T10:06:07,added,iki3gwzmpfu2kv0,Hire Ops leader,strategic,2026-05-21T18:37:49.980Z,
+2026-05-26T10:06:07,added,tuq70xhmpgv92yg,Review Priorities in team meeting,today,2026-05-22T11:58:39.160Z,
+2026-05-26T10:06:07,added,j0ry43cmpgv92yg,PLan to the plan for tech strategy,strategic,2026-05-22T11:58:39.160Z,
+2026-05-26T10:06:07,added,lqpfug1mpgy59pu,Define DMS and learn all the tools PPM. PowerBI,today,2026-05-22T13:19:40.146Z,
+2026-05-26T10:06:07,added,5fbo7vhmpgzcen6,Book Portugal tickets,personal,2026-05-22T13:53:12.738Z,
+2026-05-26T10:06:07,added,4e86kbgmph8jds9,Update Clause with : https://github.com/multica-ai/andrej-karpathy-skills,done,2026-05-22T18:10:34.761Z,
+2026-05-26T10:06:07,completed,4e86kbgmph8jds9,Update Clause with : https://github.com/multica-ai/andrej-karpathy-skills,done,2026-05-22T18:10:34.761Z,2026-05-24T00:17:34.541Z
+2026-05-26T10:06:07,added,tefetbwmphhcdoe,Add this to Claude: https://github.com/quemsah/awesome-claude-plugins,personal,2026-05-22T22:17:04.574Z,
+2026-05-26T10:06:07,added,ktzhrx9mpjqpjrw,"DO claude analysis on financial portfolio, unnames",personal,2026-05-24T12:14:47.901Z,
+2026-05-26T10:07:33,completed,t3egbuumotshft0,Make China org moves,done,2026-05-06T08:22:28.164Z,2026-05-26T15:07:32.589Z
+2026-05-26T10:34:05,added,15uxukimpmspj6w,June 25th L0 prep,inbox,2026-05-26T15:34:04.904Z,
+2026-05-27T09:21:17,completed,x5xdr84motvj0hz,Create CVIS Engineering DL. and leadership DL,done,2026-05-06T09:47:40.487Z,2026-05-27T14:21:16.608Z
+2026-05-27T09:45:33,added,s20twkympo6eyv8,Set up Kyle ARC Ops meeting,inbox,2026-05-27T14:45:32.804Z,
+2026-05-27T09:46:47,added,avntrjfmpo6gkc1,Set time with Jyoti for AI slide for Pete,inbox,2026-05-27T14:46:47.281Z,
+2026-05-27T09:47:17,added,szlabdhmpo6h77c,Review Nik's CVIS calendar and set up the prep meetings,inbox,2026-05-27T14:47:16.920Z,
+2026-05-27T09:48:24,added,jaixmkgmpo6in95,Work on All hands (1) Eng awards (2) Rishi one pager (3) Prepare for questions (4) CVIS engineering vision,inbox,2026-05-27T14:48:24.377Z,
+2026-05-27T15:14:28,completed,nx6ue8hmpcoiv02,"Create Hiring and T&L process, op mechs",done,2026-05-19T13:39:13.394Z,2026-05-27T20:14:27.916Z
+2026-05-27T15:26:46,completed,szlabdhmpo6h77c,Review Nik's CVIS calendar and set up the prep meetings,done,2026-05-27T14:47:16.920Z,2026-05-27T20:26:45.439Z
+2026-05-27T15:27:05,completed,s20twkympo6eyv8,Set up Kyle ARC Ops meeting,done,2026-05-27T14:45:32.804Z,2026-05-27T20:27:04.544Z
+2026-06-01T08:16:38,added,svi18lhmpv8fvy7,1 on 1 with Radhika,inbox,2026-06-01T13:16:38.143Z,
+2026-06-01T08:24:39,added,unlpdmtmpv8q6y2,Learn the CVIS roadmap,inbox,2026-06-01T13:24:38.954Z,
+2026-06-01T14:32:38,completed,gf21kysmpftu98d,IGS China email,done,2026-05-21T18:31:21.661Z,2026-06-01T19:32:37.997Z
+2026-06-01T14:32:43,completed,nx6ue8hmpcoiv02,"Create Hiring and T&L process, op mechs",done,2026-05-19T13:39:13.394Z,2026-06-01T19:32:42.551Z
+2026-06-01T14:32:51,completed,g2gwrhbmpbrwplh,Prepare for May townhall,done,2026-05-18T22:26:12.245Z,2026-06-01T19:32:51.399Z
+2026-06-01T14:50:23,completed,e1y8cxfmoj5ns8u,Define Team Priorities,done,2026-04-28T21:45:51.294Z,2026-06-01T19:50:22.964Z
+2026-06-01T14:51:23,completed,5fbo7vhmpgzcen6,Book Portugal tickets,done,2026-05-22T13:53:12.738Z,2026-06-01T19:51:22.714Z
+2026-06-01T14:51:30,completed,tefetbwmphhcdoe,Add this to Claude: https://github.com/quemsah/awesome-claude-plugins,done,2026-05-22T22:17:04.574Z,2026-06-01T19:51:29.633Z

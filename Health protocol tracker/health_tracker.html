@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fat Loss Tracker — 22% → 15%</title>
+<link rel="manifest" href="data:application/json,{}">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --border: rgba(0,0,0,0.1);
+  --border2: rgba(0,0,0,0.18);
+  --text: #1a1814;
+  --text2: #6b6560;
+  --text3: #a09890;
+  --H: #c8451a;
+  --H-bg: #fdf0eb;
+  --H-border: #f0b8a0;
+  --M: #b07d12;
+  --M-bg: #fdf7e8;
+  --M-border: #e8d090;
+  --L: #5a7a5a;
+  --L-bg: #eef5ee;
+  --L-border: #b8d4b8;
+  --green: #1a7a50;
+  --green-bg: #e8f5ee;
+  --red: #a32020;
+  --red-bg: #fdeaea;
+  --amber: #b07d12;
+  --amber-bg: #fdf7e8;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#131210;--surface:#1e1c18;--surface2:#272420;
+    --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+    --text:#f0ede6;--text2:#9a9088;--text3:#6a6058;
+    --H:#e8724a;--H-bg:#2a1a12;--H-border:#5a2a18;
+    --M:#d4a030;--M-bg:#261f0e;--M-border:#4a3818;
+    --L:#7aaa7a;--L-bg:#121a12;--L-border:#204020;
+    --green:#30c070;--green-bg:#0e2018;--red:#e05050;--red-bg:#200e0e;
+    --amber:#d4a030;--amber-bg:#201808;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+.app{max-width:720px;margin:0 auto;padding:0}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px;position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:12px}
+.header-title{font-size:16px;font-weight:600;letter-spacing:-0.02em}
+.header-sub{font-size:11px;color:var(--text2);margin-top:1px}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.progress-pill{background:var(--surface2);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px}
+.progress-ring{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);position:relative;overflow:hidden}
+nav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.nav-btn{padding:11px 16px;font-size:12px;font-weight:500;color:var(--text2);border:none;background:none;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;font-family:inherit;letter-spacing:0.01em}
+.nav-btn.active{color:var(--H);border-bottom-color:var(--H)}
+.view{display:none;padding:12px 12px 80px}
+.view.active{display:block}
+.section-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin:16px 0 6px;padding:0 4px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;overflow:hidden}
+.card-header{padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text2);display:flex;align-items:center;justify-content:space-between}
+.habit-row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.1s}
+.habit-row:last-child{border-bottom:none}
+.habit-row:active{background:var(--surface2)}
+.habit-row.high-impact{border-left:3px solid var(--H)}
+.habit-row.high-impact .hcheck{border-color:var(--H-border)}
+.habit-row.high-impact.checked{background:var(--H-bg)}
+.habit-row.med-impact{border-left:3px solid var(--M-border)}
+.habit-row.low-impact{border-left:3px solid var(--L-border)}
+.habit-row.checked .habit-label{color:var(--text3);text-decoration:line-through}
+.hcheck{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.hcheck.done{background:var(--green);border-color:var(--green)}
+.hcheck.done-H{background:var(--H);border-color:var(--H)}
+.hcheck::after{display:none}
+.hcheck.done::after,.hcheck.done-H::after{display:block;content:'✓';font-size:11px;color:white;font-weight:700;line-height:1}
+.habit-content{flex:1;min-width:0}
+.habit-label{font-size:13px;line-height:1.35;color:var(--text)}
+.habit-time{font-size:10px;color:var(--text3);margin-top:1px}
+.impact-badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;letter-spacing:0.04em;flex-shrink:0}
+.badge-H{background:var(--H-bg);color:var(--H);border:1px solid var(--H-border)}
+.badge-M{background:var(--M-bg);color:var(--M);border:1px solid var(--M-border)}
+.badge-L{background:var(--L-bg);color:var(--L);border:1px solid var(--L-border)}
+.date-nav{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.date-nav-btn{width:32px;height:32px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.date-label{flex:1;text-align:center;font-size:13px;font-weight:500}
+.prog-bar-wrap{height:4px;background:var(--surface2);border-radius:2px;margin:0 14px 12px;overflow:hidden}
+.prog-bar{height:4px;border-radius:2px;background:var(--green);transition:width 0.3s}
+.prog-bar.partial{background:var(--amber)}
+.prog-bar.low{background:var(--red)}
+.metrics-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.metric-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center}
+.metric-num{font-size:24px;font-weight:600;letter-spacing:-0.02em;line-height:1}
+.metric-lbl{font-size:10px;color:var(--text2);margin-top:3px;text-transform:uppercase;letter-spacing:0.04em}
+.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+.input-group{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.input-group:last-child{border-bottom:none}
+.input-group label{font-size:12px;color:var(--text2);min-width:150px;flex-shrink:0}
+.input-group input{flex:1;padding:6px 10px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:13px;font-family:inherit}
+.gluc-status{font-size:11px;font-weight:500;padding:3px 8px;border-radius:4px;min-width:80px;text-align:center;flex-shrink:0}
+.g-ok{background:var(--green-bg);color:var(--green)}
+.g-warn{background:var(--amber-bg);color:var(--amber)}
+.g-high{background:var(--red-bg);color:var(--red)}
+.g-na{background:var(--surface2);color:var(--text3)}
+.btn{padding:8px 18px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface2);color:var(--text);cursor:pointer;font-size:13px;font-family:inherit;font-weight:500}
+.btn-primary{background:var(--H);border-color:var(--H);color:white}
+.btn-full{width:100%;display:block;padding:10px;margin-top:4px}
+.suggestion{background:var(--surface2);border-left:3px solid var(--H);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:8px 12px;margin-bottom:6px;font-size:12px;line-height:1.55;color:var(--text)}
+.disc-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
+.disc-row:last-child{border-bottom:none}
+.disc-name{flex:1;font-size:12px;color:var(--text)}
+.disc-bar-wrap{width:70px;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;flex-shrink:0}
+.disc-bar-fill{height:4px;border-radius:2px}
+.disc-pct{font-size:11px;font-weight:600;min-width:32px;text-align:right}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:4px 0}
+.cal-dot{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.cal-legend{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+.cal-legend span{font-size:10px;color:var(--text2);display:flex;align-items:center;gap:4px}
+.cal-legend i{display:inline-block;width:8px;height:8px;border-radius:2px}
+.trend-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px}
+.trend-row:last-child{border-bottom:none}
+.trend-bar-wrap{flex:1;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.trend-bar{height:4px;border-radius:2px}
+.bookmark-banner{background:var(--H-bg);border:1px solid var(--H-border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;font-size:12px;line-height:1.6;color:var(--text)}
+.bookmark-banner strong{color:var(--H)}
+.found-tag{font-size:9px;padding:1px 5px;border-radius:3px;background:var(--green-bg);color:var(--green);margin-left:4px;font-weight:600}
+.missing-tag{font-size:9px;padding:1px 5px;border-radius:3px;background:var(--red-bg);color:var(--red);margin-left:4px;font-weight:600}
+.weekly-tag{font-size:9px;padding:1px 5px;border-radius:3px;background:var(--M-bg);color:var(--M);margin-left:4px;font-weight:600}
+.sort-toggle{display:flex;gap:4px;padding:0 12px 10px}
+.sort-btn{flex:1;padding:7px 4px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;text-align:center;transition:all 0.15s}
+.sort-btn.active{background:var(--H);border-color:var(--H);color:white}
+.time-divider{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);padding:12px 14px 4px;border-top:1px solid var(--border)}
+.time-divider:first-child{border-top:none;padding-top:8px}
+.macro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 14px}
+.macro-tile{background:var(--surface2);border-radius:var(--radius-sm);padding:8px;text-align:center}
+.macro-num{font-size:16px;font-weight:600;line-height:1}
+.macro-lbl{font-size:9px;color:var(--text2);margin-top:3px;text-transform:uppercase;letter-spacing:0.04em}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div id="sync-banner" style="display:none;background:var(--H-bg);border-bottom:2px solid var(--H);padding:12px 16px;font-size:12px;line-height:1.5;color:var(--text)">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span style="font-size:18px">⚠️</span>
+    <div style="flex:1;min-width:200px">
+      <strong style="color:var(--H)">Auto-save not active.</strong> Your data lives only in this browser and will be lost if cache is cleared.
+      <span id="sync-banner-hint" style="display:block;color:var(--text2);font-size:11px;margin-top:2px">Pick the folder <code style="background:var(--surface2);padding:1px 4px;border-radius:3px">C:\Hrishi\RishiTools\Health protocol tracker</code>. Tracker will create + maintain <code style="background:var(--surface2);padding:1px 4px;border-radius:3px">fatloss_data.json</code>, a rolling <code style="background:var(--surface2);padding:1px 4px;border-radius:3px">.previous.json</code>, and weekly snapshots so old data is never lost.</span>
+    </div>
+    <button class="btn btn-primary" onclick="enableLiveSync()" style="white-space:nowrap">Enable auto-save →</button>
+  </div>
+</div>
+
+<header>
+  <div>
+    <div class="header-title">22% → 15% Tracker</div>
+    <div class="header-sub" id="header-date"></div>
+  </div>
+  <div class="header-right">
+    <button id="alarm-toggle" onclick="toggleAlarms()" style="padding:5px 10px;border-radius:20px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);cursor:pointer;font-size:11px;font-family:inherit;font-weight:500">🔕 Alarms off</button>
+    <div class="progress-pill" id="header-progress">0/0 today</div>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="showView('today',this)">Today</button>
+  <button class="nav-btn" onclick="showView('review',this)">Review</button>
+  <button class="nav-btn" onclick="showView('glucose',this)">Glucose</button>
+  <button class="nav-btn" onclick="showView('body',this)">Weight/BFP</button>
+  <button class="nav-btn" onclick="showView('dashboard',this)">Dashboard</button>
+  <button class="nav-btn" onclick="showView('history',this)">History</button>
+  <button class="nav-btn" onclick="showView('protocol',this)">Protocol</button>
+</nav>
+
+<div id="view-today" class="view active">
+  <div class="card" style="margin-top:8px">
+    <div class="date-nav">
+      <button class="date-nav-btn" onclick="changeDay(-1)">‹</button>
+      <div class="date-label" id="today-label"></div>
+      <button class="date-nav-btn" onclick="changeDay(1)">›</button>
+    </div>
+    <div class="sort-toggle">
+      <button class="sort-btn active" id="sort-cat" onclick="setSort('category')">By category</button>
+      <button class="sort-btn" id="sort-time" onclick="setSort('time')">By time (5:30am→9:30pm)</button>
+    </div>
+    <div class="prog-bar-wrap"><div class="prog-bar" id="main-prog" style="width:0%"></div></div>
+  </div>
+  <div id="habits-container"></div>
+</div>
+
+<div id="view-review" class="view">
+  <div class="card" style="margin-top:8px">
+    <div class="date-nav">
+      <button class="date-nav-btn" onclick="changeReviewDay(-1)">‹</button>
+      <div class="date-label" id="review-day-label"></div>
+      <button class="date-nav-btn" onclick="changeReviewDay(1)">›</button>
+    </div>
+    <div class="card-header" style="border-top:1px solid var(--border)">
+      <span>📋 Daily Review — 8:00 PM</span>
+      <span id="review-status" style="font-size:10px;color:var(--text3);text-transform:none;letter-spacing:0">not saved</span>
+    </div>
+    <div class="input-group">
+      <label>Avg glucose today (mg/dL)</label>
+      <input type="number" id="review-avg-gluc" placeholder="e.g. 95" min="40" max="300" step="1">
+      <span class="gluc-status g-na" id="review-gluc-stat">—</span>
+    </div>
+    <div class="input-group">
+      <label>Stayed under 50g carbs?</label>
+      <div style="display:flex;gap:6px;flex:1">
+        <button class="btn" id="review-carb-yes" onclick="setCarbFlag(true)" style="flex:1">✓ Yes</button>
+        <button class="btn" id="review-carb-no" onclick="setCarbFlag(false)" style="flex:1">✗ No</button>
+      </div>
+    </div>
+    <div style="padding:10px 14px;border-bottom:1px solid var(--border)">
+      <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:6px">Notes (energy, mood, training, slips, observations)</label>
+      <textarea id="review-notes" placeholder="How did the day go? Anything to remember for tomorrow…" style="width:100%;min-height:120px;padding:10px 12px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:13px;font-family:inherit;resize:vertical;line-height:1.5"></textarea>
+    </div>
+    <div style="padding:10px 14px">
+      <button class="btn btn-primary btn-full" onclick="saveReview()">Save daily review</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Recent reviews</div>
+    <div id="review-history" style="padding:8px 14px"></div>
+  </div>
+</div>
+
+<div id="view-glucose" class="view">
+  <div class="card" style="margin-top:8px">
+    <div class="card-header">
+      <span>Glucose log</span>
+      <div class="date-nav" style="padding:0;gap:6px">
+        <button class="date-nav-btn" onclick="changeGlucDay(-1)">‹</button>
+        <span style="font-size:11px;font-weight:400" id="gluc-day-lbl"></span>
+        <button class="date-nav-btn" onclick="changeGlucDay(1)">›</button>
+      </div>
+    </div>
+    <div id="glucose-inputs"></div>
+    <div style="padding:10px 14px">
+      <button class="btn btn-primary btn-full" onclick="saveGlucose()">Save readings</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Reference targets (Libre)</div>
+    <div style="padding:10px 14px;font-size:12px;line-height:2.1;color:var(--text2)">
+      Fasting (5:30am): <strong style="color:var(--text)">70–90 mg/dL</strong><br>
+      Post-meal peak: <strong style="color:var(--text)">&lt;140 mg/dL</strong><br>
+      Post-meal 2hr: <strong style="color:var(--text)">&lt;110 mg/dL</strong><br>
+      Pre-dinner / bedtime: <strong style="color:var(--text)">80–100 mg/dL</strong>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Last 7 days — fasting glucose</div>
+    <div id="glucose-hist" style="padding:8px 14px"></div>
+  </div>
+</div>
+
+<div id="view-body" class="view">
+  <div class="card" style="margin-top:8px">
+    <div class="card-header">Log measurements</div>
+    <div class="input-group"><label>Date</label><input type="date" id="body-date"></div>
+    <div class="input-group"><label>Weight (kg)</label><input type="number" id="body-weight" placeholder="e.g. 82.5" step="0.1"></div>
+    <div class="input-group"><label>Body fat %</label><input type="number" id="body-bfp" placeholder="e.g. 21.5" step="0.1"></div>
+    <div class="input-group"><label>Waist (cm)</label><input type="number" id="body-waist" placeholder="e.g. 88" step="0.5"></div>
+    <div style="padding:10px 14px"><button class="btn btn-primary btn-full" onclick="saveBody()">Save</button></div>
+  </div>
+  <div class="metrics-row" style="margin-top:0" id="body-metrics"></div>
+  <div class="card"><div class="card-header">History</div><div id="body-hist" style="padding:8px 14px"></div></div>
+</div>
+
+<div id="view-dashboard" class="view">
+  <div class="metrics-row" style="margin-top:8px" id="dash-metrics"></div>
+  <div class="card">
+    <div class="card-header">
+      <span>Data &amp; file sync</span>
+      <span id="sync-status" style="font-size:10px;color:var(--text3);text-transform:none;letter-spacing:0">localStorage only</span>
+    </div>
+    <div style="padding:10px 14px;font-size:11px;color:var(--text2);line-height:1.6">
+      <strong>Safer folder sync</strong> writes <code>fatloss_data.json</code> + a rolling <code>.previous.json</code> backup + weekly snapshots into your chosen folder. Pre-write sanity checks block empty overwrites; linking to an existing file merges instead of overwriting. Chrome/Edge only.
+    </div>
+    <div style="padding:0 14px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <button class="btn btn-primary" onclick="enableLiveSync()" id="livesync-btn">📁 Enable live sync</button>
+      <button class="btn" onclick="exportJSON()">💾 Export JSON</button>
+      <button class="btn" onclick="exportCSV()">📊 Export CSV</button>
+      <button class="btn" onclick="document.getElementById('import-file').click()">📥 Import JSON</button>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Daily steps (target 10,000+)</div>
+    <div class="input-group">
+      <label>Today's steps</label>
+      <input type="number" id="steps-input" placeholder="e.g. 8500" min="0" max="50000" step="100" onchange="saveSteps()">
+      <span class="gluc-status" id="steps-status">—</span>
+    </div>
+    <div id="steps-week" style="padding:8px 14px"></div>
+  </div>
+  <div class="card">
+    <div class="card-header">High-impact habits — discipline score</div>
+    <div id="discipline-list" style="padding:6px 14px"></div>
+  </div>
+  <div class="card">
+    <div class="card-header">Personalised suggestions</div>
+    <div id="suggestions" style="padding:10px 14px"></div>
+  </div>
+  <div class="card">
+    <div class="card-header">This week</div>
+    <div id="week-view" style="padding:8px 14px"></div>
+  </div>
+</div>
+
+<div id="view-history" class="view">
+  <div class="card" style="margin-top:8px">
+    <div class="card-header">30-day completion calendar</div>
+    <div style="padding:10px 14px">
+      <div class="cal-grid" id="calendar"></div>
+      <div class="cal-legend">
+        <span><i style="background:#1a7a50"></i>70%+ great</span>
+        <span><i style="background:#b07d12"></i>40–70% ok</span>
+        <span><i style="background:#a32020"></i>&lt;40% missed</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Fasting glucose trend</div>
+    <div id="gluc-trend" style="padding:8px 14px"></div>
+  </div>
+  <div class="card">
+    <div class="card-header">Weight trend</div>
+    <div id="weight-trend" style="padding:8px 14px"></div>
+  </div>
+</div>
+
+<div id="view-protocol" class="view">
+  <div class="bookmark-banner" style="margin-top:8px">
+    <strong>Combined protocol</strong> — VLCHF (&lt;50g carbs) + single 45-min evening session + workday movement snacks + 6pm eating cutoff + full close-out stack. All data saves to your browser's localStorage automatically.
+  </div>
+  <div class="card">
+    <div class="card-header">Daily macros (1,900 kcal — VLCHF)</div>
+    <div class="macro-grid">
+      <div class="macro-tile"><div class="macro-num">160g</div><div class="macro-lbl">Protein 34%</div></div>
+      <div class="macro-tile"><div class="macro-num">&lt;50g</div><div class="macro-lbl">Carbs ~10%</div></div>
+      <div class="macro-tile"><div class="macro-num">118g</div><div class="macro-lbl">Fat 56%</div></div>
+      <div class="macro-tile"><div class="macro-num">1,900</div><div class="macro-lbl">kcal/day</div></div>
+    </div>
+    <div style="padding:0 14px 12px;font-size:11px;color:var(--text2);line-height:1.6">
+      Lexapro note: don't drop below 1,700 kcal. Expect 30–40% slower fat loss vs typical.
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Meal plan (VLCHF)</div>
+    <div style="padding:10px 14px;font-size:12px;line-height:1.7;color:var(--text)">
+      <p style="margin-bottom:8px"><strong>7:30 AM — Breakfast (~40g P, &lt;10g C)</strong><br>3 whole eggs + 1 cup cottage cheese + ½ cup berries + psyllium 5g</p>
+      <p style="margin-bottom:8px"><strong>12:30 PM — Lunch (~45g P, &lt;15g C — biggest meal)</strong><br>6oz chicken/salmon + large salad (spinach, cucumber, tomato, peppers) + ½ avocado + olive oil dressing. No bread/rice/pasta.</p>
+      <p style="margin-bottom:8px"><strong>3:00 PM — No bridge meal</strong><br>Train fasted at 5pm — 4.5 hr post-lunch state = ~25% more fat oxidation.</p>
+      <p style="margin-bottom:8px"><strong>6:00 PM — Last meal (~45g P, 0g C)</strong><br>1 cup Greek yogurt 2% + 1.5 scoops whey + 2 tbsp chia + 1 tbsp cocoa. No oats. Hits leucine threshold for post-training MPS.</p>
+      <p style="margin-bottom:0"><strong>After 6 PM — Clean fast</strong> — water and herbal tea only.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Training (45 min evening + workday movement)</div>
+    <div style="padding:10px 14px;font-size:12px;line-height:1.7;color:var(--text)">
+      <p style="margin-bottom:8px"><strong>Mon / Wed / Fri — Strength (Marcy 900, 45 min — build strength, heavy)</strong><br>
+      Chest press 4×6–8 • Lat pulldown 4×6–8 • Seated row 3×8 • Shoulder press 3×8 • Leg press 4×8 heavy • Bicep curl 2×10 • Tricep pushdown 2×10 • Plank 3×45 sec<br>
+      <em style="color:var(--text2)">Progress weight weekly, not reps. 60-sec rest.</em></p>
+      <p style="margin-bottom:8px"><strong>Tue / Thu — Cardio (Elliptical, 45 min)</strong><br>5 min warmup → 35 min Zone 2–3 → 5 min cooldown. Omega-3 post.</p>
+      <p style="margin-bottom:8px"><strong>Sat / Sun — Active recovery</strong><br>30-min outdoor walk + Achilles rehab (ball rolling, calf stretches).</p>
+      <p style="margin-bottom:0"><strong>Workday movement (every day)</strong><br>10 squats every 45 min at desk. Post-lunch walk 15 min. Post-dinner walk 20 min + calf raises 3×20 (GLUT4 glucose clearance).</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Supplement stack</div>
+    <div style="padding:10px 14px;font-size:12px;line-height:1.8;color:var(--text)">
+      <p style="margin-bottom:4px"><strong>Psyllium husk 5g</strong> — AM + with lunch + with dinner (10–15g/day total — GLP-1 boost)</p>
+      <p style="margin-bottom:4px"><strong>Creatine 5g</strong> — any meal, daily</p>
+      <p style="margin-bottom:4px"><strong>Omega-3 2g</strong> — post-workout or with lunch</p>
+      <p style="margin-bottom:4px"><strong>Vitamin D3 + K2</strong> — 2000–5000 IU with fat-containing meal</p>
+      <p style="margin-bottom:4px"><strong>Ashwagandha 300mg</strong> — evening (cortisol — matters more on Lexapro)</p>
+      <p style="margin-bottom:0"><strong>Magnesium glycinate 300mg</strong> — 9 PM, 30 min before bed (sleep depth)</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Recovery &amp; close-out</div>
+    <div style="padding:10px 14px;font-size:12px;line-height:1.7;color:var(--text)">
+      <p style="margin-bottom:8px"><strong>Cold shower 30 sec</strong> — after cardio days only. Warm shower on lifting days (cold blunts hypertrophy).</p>
+      <p style="margin-bottom:8px"><strong>Mindfulness 10 min</strong> — morning. Blunts AM cortisol spike that activates visceral fat storage.</p>
+      <p style="margin-bottom:8px"><strong>Sauna OR mobility 10 min</strong> — evening optional.</p>
+      <p style="margin-bottom:8px"><strong>Gratitude reflection 3 min</strong> — 9 PM. Cortisol reset.</p>
+      <p style="margin-bottom:0"><strong>No screens / blue light off</strong> — 9 PM. Bed by 9:30 PM, 18°C dark room, 8 hrs.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Realistic milestones (Lexapro-adjusted)</div>
+    <div style="padding:10px 14px;font-size:12px;line-height:1.8;color:var(--text2)">
+      <strong style="color:var(--text)">Wk 1–2:</strong> 3–4 lbs water loss, face less puffy<br>
+      <strong style="color:var(--text)">Wk 3–4:</strong> Real fat loss begins, energy improves<br>
+      <strong style="color:var(--text)">Wk 6–8:</strong> Waist down 2–3 cm, 2% BF<br>
+      <strong style="color:var(--text)">Wk 12:</strong> ~18% BF, 8–10 lbs down<br>
+      <strong style="color:var(--text)">Wk 24:</strong> ~15% BF, athletic range
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Tracking cadence</div>
+    <div style="padding:10px 14px;font-size:12px;line-height:1.7;color:var(--text)">
+      <strong>Daily:</strong> Libre fasting + post-meal checks, weight (Mon only)<br>
+      <strong>Every 2 weeks:</strong> Waist + chest measurement<br>
+      <strong>Every 4 weeks:</strong> Photos — face + front profile<br>
+      <em style="color:var(--text2)">Don't chase daily scale — water fluctuates 2–3 lbs.</em>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const HABITS = [
+  // MORNING FOUNDATIONS
+  {id:'water_wake',time:'5:30am',label:'500ml water + psyllium 5g on waking',impact:'H',section:'Morning Foundations'},
+  {id:'weigh',time:'5:35am',label:'Weigh + Libre fasting glucose check',impact:'H',section:'Morning Foundations'},
+  {id:'sunlight',time:'5:45am',label:'Morning sunlight 10 min (circadian anchor)',impact:'H',section:'Morning Foundations'},
+  {id:'mindfulness',time:'6:00am',label:'Mindfulness / deep breathing 10 min (cortisol blunt)',impact:'H',section:'Morning Foundations'},
+  {id:'chai',time:'6:15am',label:'Chai — minimal/no sugar (add 1 tbsp MCT oil)',impact:'L',section:'Morning Foundations'},
+  {id:'mct_oil',time:'6:15am',label:'MCT oil 1 tbsp in chai/coffee (deepens ketosis, blunts hunger)',impact:'M',section:'Morning Foundations'},
+  // BREAKFAST
+  {id:'breakfast',time:'7:30am',label:'Breakfast — 3 eggs + cottage cheese + berries (40g P, <10g C)',impact:'H',section:'Nutrition'},
+  {id:'fiber_am',time:'7:30am',label:'Psyllium husk 5g with breakfast',impact:'H',section:'Nutrition'},
+  {id:'libre_breakfast',time:'8:30am',label:'Libre check 1hr post-breakfast',impact:'M',section:'Glucose Checks'},
+  // MOVEMENT SNACKS — workday
+  {id:'desk1',time:'9:00am',label:'Exercise snack — 10 squats',impact:'M',section:'Movement Snacks'},
+  {id:'green_tea1',time:'9:30am',label:'Green tea #1 (EGCG — visceral fat)',impact:'M',section:'Nutrition'},
+  {id:'desk2',time:'9:45am',label:'Exercise snack — 10 squats',impact:'M',section:'Movement Snacks'},
+  {id:'desk3',time:'10:30am',label:'Exercise snack — 10 squats',impact:'M',section:'Movement Snacks'},
+  {id:'desk4',time:'11:15am',label:'Exercise snack — 10 squats',impact:'M',section:'Movement Snacks'},
+  // LUNCH
+  {id:'water_lunch',time:'12:00pm',label:'500ml water before lunch',impact:'M',section:'Nutrition'},
+  {id:'lunch',time:'12:30pm',label:'Lunch — biggest meal: 6oz chicken/salmon + salad + ½ avocado (45g P, <15g C)',impact:'H',section:'Nutrition'},
+  {id:'fiber_lunch',time:'12:30pm',label:'Psyllium husk 5g with lunch',impact:'H',section:'Nutrition'},
+  {id:'libre_lunch',time:'1:00pm',label:'Libre check 30 min post-lunch',impact:'H',section:'Glucose Checks'},
+  {id:'post_lunch_walk',time:'1:15pm',label:'Post-lunch walk 15 min brisk Zone 2',impact:'H',section:'Movement Snacks'},
+  {id:'libre_lunch_2hr',time:'2:30pm',label:'Libre check 2hr post-lunch',impact:'M',section:'Glucose Checks'},
+  // AFTERNOON
+  {id:'green_tea2',time:'2:00pm',label:'Green tea #2',impact:'M',section:'Nutrition'},
+  {id:'desk5',time:'2:30pm',label:'Exercise snack — 10 squats',impact:'M',section:'Movement Snacks'},
+  {id:'desk6',time:'3:15pm',label:'Exercise snack — 10 squats',impact:'M',section:'Movement Snacks'},
+  {id:'desk7',time:'4:00pm',label:'Exercise snack — 10 squats',impact:'M',section:'Movement Snacks'},
+  // EVENING TRAINING
+  {id:'water_pre_train',time:'4:45pm',label:'500ml water before training',impact:'M',section:'Evening Training'},
+  {id:'train',time:'5:00pm',label:'Training 45 min — Strength M/W/F (Marcy 900, heavy 6-8 reps) | Elliptical T/Th 45 min | Walk + Achilles rehab Sat/Sun',impact:'H',section:'Evening Training'},
+  {id:'shower',time:'5:50pm',label:'Cold shower 30 sec (cardio days only) / warm (lifting days)',impact:'M',section:'Evening Training'},
+  // DINNER
+  {id:'dinner',time:'6:00pm',label:'Last meal — Greek yogurt + 1.5 scoops whey + chia + cocoa (45g P, 0g C)',impact:'H',section:'Nutrition'},
+  {id:'fiber_dinner',time:'6:00pm',label:'Psyllium 5g with dinner (hit 10–15g/day total)',impact:'H',section:'Nutrition'},
+  {id:'calf_raises',time:'6:15pm',label:'Calf raises 3×20 post-dinner (GLUT4 glucose clearance)',impact:'H',section:'Evening Training'},
+  {id:'libre_dinner',time:'6:30pm',label:'Libre check 30 min post-dinner (target <120)',impact:'H',section:'Glucose Checks'},
+  {id:'post_dinner_walk',time:'6:30pm',label:'Post-dinner walk 20 min brisk Zone 2',impact:'H',section:'Evening Training'},
+  // CLOSE OUT
+  {id:'kitchen_closed',time:'7:00pm',label:'Kitchen closed — water/herbal tea only',impact:'H',section:'Close Out'},
+  {id:'daily_review',time:'8:00pm',label:'Daily review — go to Review tab (avg glucose, carb flag, notes)',impact:'H',section:'Close Out'},
+  {id:'libre_bedtime',time:'8:30pm',label:'Libre bedtime check (target 80–100)',impact:'M',section:'Glucose Checks'},
+  {id:'supplements',time:'8:30pm',label:'Supplements: creatine 5g, omega-3 2g, D3+K2, ashwagandha 300mg',impact:'M',section:'Close Out'},
+  {id:'sauna',time:'8:45pm',label:'Sauna 20 min OR mobility/stretching 10 min',impact:'L',section:'Close Out'},
+  {id:'mag_glycinate',time:'9:00pm',label:'Magnesium glycinate 300mg (30 min before bed)',impact:'H',section:'Close Out'},
+  {id:'no_screens',time:'9:00pm',label:'Dim/no screens — blue light off',impact:'H',section:'Close Out'},
+  {id:'gratitude',time:'9:15pm',label:'Gratitude reflection 3 min (cortisol reset)',impact:'M',section:'Close Out'},
+  {id:'sleep',time:'9:30pm',label:'In bed by 9:30pm — 18°C dark room, 8 hrs',impact:'H',section:'Close Out'},
+];
+
+const GLUCOSE_POINTS = [
+  {id:'fasting',label:'Fasting 5:30am',target:[70,90]},
+  {id:'post_bfast_1hr',label:'Post-breakfast 1hr',target:[0,140]},
+  {id:'pre_lunch',label:'Pre-lunch 12:00pm',target:[70,100]},
+  {id:'post_lunch_30',label:'Post-lunch 30 min',target:[0,140]},
+  {id:'post_lunch_2hr',label:'Post-lunch 2hr',target:[0,110]},
+  {id:'pre_dinner',label:'Pre-dinner / post-training',target:[70,100]},
+  {id:'post_dinner_30',label:'Post-dinner 30 min',target:[0,120]},
+  {id:'bedtime',label:'Bedtime 8:30pm',target:[70,100]},
+];
+
+let store = {};
+let currentDay = todayKey();
+let glucDay = todayKey();
+let reviewDay = todayKey();
+let sortMode = 'category'; // 'category' | 'time'
+
+function todayKey(){
+  return new Date().toISOString().slice(0,10);
+}
+
+function fmtKey(k){
+  return new Date(k+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+}
+
+function loadStore(){
+  try{const r=localStorage.getItem('fatloss_v4');if(r)store=JSON.parse(r);}catch(e){store={};}
+}
+
+function saveStore(){
+  try{localStorage.setItem('fatloss_v4',JSON.stringify(store));}catch(e){}
+  if(liveSyncHandle)debouncedFileSync();
+}
+
+// ===== FILE SYSTEM SYNC (Chrome/Edge File System Access API) =====
+// Modes:
+//   'file' — single file handle (legacy)
+//   'dir'  — directory handle (safer: keeps .previous.json + weekly snapshots)
+let liveSyncHandle=null;
+let liveSyncMode=null;
+let liveSyncTimer=null;
+let lastWrittenDayCount=0;
+const LIVE_SYNC_DB='fatloss_filehandle';
+const LIVE_SYNC_DB_MODE='fatloss_syncmode';
+
+function debouncedFileSync(){
+  clearTimeout(liveSyncTimer);
+  liveSyncTimer=setTimeout(writeToLiveSync, 800);
+}
+
+function buildPayload(){
+  return {version:4,exportedAt:new Date().toISOString(),dayCount:Object.keys(store).length,data:store};
+}
+
+// SAFETY CHECK: refuse to overwrite a file containing more data than memory
+async function sanityCheck(){
+  const inMem=Object.keys(store).length;
+  if(inMem===0){
+    // Refuse to write empty store — likely a bug or fresh load before data loaded
+    return {ok:false,reason:'in-memory store is empty — refusing to overwrite file'};
+  }
+  // If we have a baseline and current is suspiciously smaller, warn (don't block — user may have deleted)
+  if(lastWrittenDayCount>0 && inMem < lastWrittenDayCount-2){
+    console.warn('Data days decreased:',lastWrittenDayCount,'→',inMem);
+  }
+  return {ok:true};
+}
+
+async function writeToLiveSync(){
+  if(!liveSyncHandle)return;
+  const check=await sanityCheck();
+  if(!check.ok){
+    updateSyncStatus('write blocked: '+check.reason);
+    return;
+  }
+  if(liveSyncMode==='dir'){
+    await writeToLiveSyncDir();
+  } else {
+    await writeToLiveSyncFile();
+  }
+}
+
+async function writeToLiveSyncFile(){
+  if(!liveSyncHandle)return;
+  try{
+    if(await liveSyncHandle.queryPermission({mode:'readwrite'})!=='granted'){
+      const p=await liveSyncHandle.requestPermission({mode:'readwrite'});
+      if(p!=='granted'){updateSyncStatus('permission lost');return;}
+    }
+    const payload=buildPayload();
+    const w=await liveSyncHandle.createWritable();
+    await w.write(JSON.stringify(payload,null,2));
+    await w.close();
+    lastWrittenDayCount=payload.dayCount;
+    updateSyncStatus('synced '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' ('+payload.dayCount+'d)');
+  }catch(e){
+    console.error('Live sync failed',e);
+    updateSyncStatus('sync error');
+  }
+}
+
+async function writeToLiveSyncDir(){
+  if(!liveSyncHandle)return;
+  try{
+    if(await liveSyncHandle.queryPermission({mode:'readwrite'})!=='granted'){
+      const p=await liveSyncHandle.requestPermission({mode:'readwrite'});
+      if(p!=='granted'){updateSyncStatus('permission lost');return;}
+    }
+    const payload=buildPayload();
+    const payloadStr=JSON.stringify(payload,null,2);
+
+    // Step 1: Read existing main file, save it as .previous.json
+    try{
+      const mainHandle=await liveSyncHandle.getFileHandle('fatloss_data.json',{create:false});
+      const existing=await mainHandle.getFile();
+      const existingText=await existing.text();
+      if(existingText.trim()){
+        const prevHandle=await liveSyncHandle.getFileHandle('fatloss_data.previous.json',{create:true});
+        const pw=await prevHandle.createWritable();
+        await pw.write(existingText);
+        await pw.close();
+      }
+    }catch(e){/* main file doesn't exist yet — first write, no backup needed */}
+
+    // Step 2: Write new main
+    const mainHandle=await liveSyncHandle.getFileHandle('fatloss_data.json',{create:true});
+    const w=await mainHandle.createWritable();
+    await w.write(payloadStr);
+    await w.close();
+
+    // Step 3: Weekly snapshot (once per ISO week)
+    const now=new Date();
+    const weekKey=getISOWeekKey(now);
+    const lastWeek=localStorage.getItem('fatloss_lastsnapshot');
+    if(lastWeek!==weekKey){
+      try{
+        const snapHandle=await liveSyncHandle.getFileHandle('fatloss_snapshot_'+weekKey+'.json',{create:true});
+        const sw=await snapHandle.createWritable();
+        await sw.write(payloadStr);
+        await sw.close();
+        localStorage.setItem('fatloss_lastsnapshot',weekKey);
+      }catch(e){console.error('Snapshot write failed',e);}
+    }
+
+    lastWrittenDayCount=payload.dayCount;
+    updateSyncStatus('synced '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' ('+payload.dayCount+'d, backup ok)');
+  }catch(e){
+    console.error('Live sync (dir) failed',e);
+    updateSyncStatus('sync error');
+  }
+}
+
+function getISOWeekKey(d){
+  const date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const dayNum=date.getUTCDay()||7;
+  date.setUTCDate(date.getUTCDate()+4-dayNum);
+  const yearStart=new Date(Date.UTC(date.getUTCFullYear(),0,1));
+  const weekNum=Math.ceil((((date-yearStart)/86400000)+1)/7);
+  return date.getUTCFullYear()+'-W'+String(weekNum).padStart(2,'0');
+}
+
+// MERGE-ON-LINK: read existing file/dir and merge with in-memory store
+async function mergeFromHandle(){
+  try{
+    let existingText='';
+    if(liveSyncMode==='dir'){
+      try{
+        const mainHandle=await liveSyncHandle.getFileHandle('fatloss_data.json',{create:false});
+        const f=await mainHandle.getFile();
+        existingText=await f.text();
+      }catch(e){return {merged:false,reason:'no existing file in folder'};}
+    } else {
+      const f=await liveSyncHandle.getFile();
+      existingText=await f.text();
+    }
+    if(!existingText.trim())return {merged:false,reason:'empty file'};
+    const parsed=JSON.parse(existingText);
+    const incoming=parsed.data||parsed;
+    if(typeof incoming!=='object')return {merged:false,reason:'invalid format'};
+    const fileDays=Object.keys(incoming).length;
+    const memDays=Object.keys(store).length;
+    if(fileDays===0)return {merged:false,reason:'file has no data'};
+    // Merge: file wins on conflicts (treat file as canonical history), local fills gaps
+    let added=0,kept=0;
+    Object.keys(incoming).forEach(k=>{
+      if(!store[k]){store[k]=incoming[k];added++;}
+      else {store[k]=incoming[k];kept++;} // file canonical
+    });
+    saveStoreLocalOnly();
+    lastWrittenDayCount=Object.keys(store).length;
+    return {merged:true,fileDays,memDays,added,kept};
+  }catch(e){
+    return {merged:false,reason:'parse error: '+e.message};
+  }
+}
+
+function saveStoreLocalOnly(){
+  // Save to localStorage WITHOUT triggering file sync — used during merge
+  try{localStorage.setItem('fatloss_v4',JSON.stringify(store));}catch(e){}
+}
+
+function updateSyncStatus(msg){
+  const el=document.getElementById('sync-status');
+  if(el){
+    el.textContent=msg;
+    el.style.color=msg.startsWith('synced')?'var(--green)':msg.includes('error')||msg.includes('lost')?'var(--red)':'var(--text3)';
+  }
+  const btn=document.getElementById('livesync-btn');
+  if(btn){
+    if(liveSyncHandle){
+      btn.textContent='✓ Live sync on — pick new file';
+      btn.classList.remove('btn-primary');
+    } else {
+      btn.textContent='📁 Enable live sync';
+      btn.classList.add('btn-primary');
+    }
+  }
+  // Banner visibility
+  const banner=document.getElementById('sync-banner');
+  if(banner){
+    const synced=liveSyncHandle && (msg||'').startsWith('synced');
+    const ready=liveSyncHandle && msg==='live sync ready';
+    if(synced||ready){
+      banner.style.display='none';
+    } else {
+      banner.style.display='block';
+      const hint=document.getElementById('sync-banner-hint');
+      if(hint){
+        if(msg==='click to re-grant file access'){
+          hint.innerHTML='Your data file exists — just click to re-link it.';
+        }
+      }
+    }
+  }
+}
+
+async function enableLiveSync(){
+  if(!('showDirectoryPicker' in window) && !('showSaveFilePicker' in window)){
+    alert('Auto-save requires Chrome or Edge (File System Access API). Safari/Firefox users: use Export JSON for manual backups.');
+    return;
+  }
+  // If we already have a stored handle, try re-granting first (covers cache clear)
+  const stored=await loadHandleFromIDB();
+  const storedMode=localStorage.getItem(LIVE_SYNC_DB_MODE)||'file';
+  if(stored && !liveSyncHandle){
+    try{
+      const p=await stored.requestPermission({mode:'readwrite'});
+      if(p==='granted'){
+        liveSyncHandle=stored;
+        liveSyncMode=storedMode;
+        const merge=await mergeFromHandle();
+        if(merge.merged){
+          renderToday();renderDashboard();
+          updateSyncStatus('restored '+merge.fileDays+' days from file');
+        }
+        await writeToLiveSync();
+        return;
+      }
+    }catch(e){}
+  }
+  // Prefer directory mode for safety (auto-backup .previous.json + weekly snapshots)
+  if('showDirectoryPicker' in window){
+    try{
+      const dirHandle=await window.showDirectoryPicker({mode:'readwrite',startIn:'documents'});
+      liveSyncHandle=dirHandle;
+      liveSyncMode='dir';
+      await saveHandleToIDB(dirHandle);
+      localStorage.setItem(LIVE_SYNC_DB_MODE,'dir');
+      // MERGE existing fatloss_data.json if present (don't overwrite!)
+      const merge=await mergeFromHandle();
+      if(merge.merged){
+        renderToday();renderDashboard();
+        alert('Found existing fatloss_data.json with '+merge.fileDays+' days. Merged with current data (file wins on conflicts). Auto-save is now active. Backups: fatloss_data.previous.json (rolling) + fatloss_snapshot_YYYY-Www.json (weekly).');
+      } else {
+        alert('Auto-save folder linked. Writing fatloss_data.json + .previous.json + weekly snapshots to that folder.\n\nPath confirmed: '+dirHandle.name);
+      }
+      await writeToLiveSync();
+      return;
+    }catch(e){
+      if(e.name==='AbortError')return;
+      // Fall through to file mode
+      console.error('Directory picker failed',e);
+    }
+  }
+  // Fallback: single file mode
+  try{
+    const handle=await window.showSaveFilePicker({
+      suggestedName:'fatloss_data.json',
+      types:[{description:'JSON data file',accept:{'application/json':['.json']}}]
+    });
+    liveSyncHandle=handle;
+    liveSyncMode='file';
+    await saveHandleToIDB(handle);
+    localStorage.setItem(LIVE_SYNC_DB_MODE,'file');
+    const merge=await mergeFromHandle();
+    if(merge.merged){
+      renderToday();renderDashboard();
+      alert('Found existing file with '+merge.fileDays+' days. Merged into current data (file wins on conflicts).');
+    }
+    await writeToLiveSync();
+    alert('Auto-save enabled. WARNING: single-file mode has no auto-backup. Recommend re-doing setup and picking the folder instead for backup protection.');
+  }catch(e){
+    if(e.name!=='AbortError')alert('Could not enable auto-save: '+e.message);
+  }
+}
+
+// IndexedDB to persist the file handle across reloads
+function openIDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('fatloss_meta',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('handles');
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function saveHandleToIDB(handle){
+  try{
+    const db=await openIDB();
+    const tx=db.transaction('handles','readwrite');
+    tx.objectStore('handles').put(handle,LIVE_SYNC_DB);
+    return new Promise(r=>tx.oncomplete=r);
+  }catch(e){console.error(e);}
+}
+async function loadHandleFromIDB(){
+  try{
+    const db=await openIDB();
+    return await new Promise((res,rej)=>{
+      const tx=db.transaction('handles','readonly');
+      const req=tx.objectStore('handles').get(LIVE_SYNC_DB);
+      req.onsuccess=()=>res(req.result);
+      req.onerror=()=>rej(req.error);
+    });
+  }catch(e){return null;}
+}
+
+async function tryRestoreLiveSync(){
+  const handle=await loadHandleFromIDB();
+  if(!handle)return;
+  const mode=localStorage.getItem(LIVE_SYNC_DB_MODE)||'file';
+  try{
+    const perm=await handle.queryPermission({mode:'readwrite'});
+    if(perm==='granted'){
+      liveSyncHandle=handle;
+      liveSyncMode=mode;
+      // Merge from disk so we never overwrite history that's on disk
+      const merge=await mergeFromHandle();
+      if(merge.merged){
+        renderToday();renderDashboard();
+      }
+      updateSyncStatus('live sync ready');
+    } else {
+      updateSyncStatus('click to re-grant file access');
+      const btn=document.getElementById('livesync-btn');
+      if(btn){
+        btn.textContent='🔓 Re-grant file access';
+        btn.onclick=async()=>{
+          const p=await handle.requestPermission({mode:'readwrite'});
+          if(p==='granted'){
+            liveSyncHandle=handle;
+            liveSyncMode=mode;
+            const merge=await mergeFromHandle();
+            if(merge.merged){renderToday();renderDashboard();}
+            await writeToLiveSync();
+            updateSyncStatus('synced '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+            btn.onclick=enableLiveSync;
+          }
+        };
+      }
+    }
+  }catch(e){}
+}
+
+// ===== EXPORT / IMPORT =====
+function exportJSON(){
+  const payload={version:4,exportedAt:new Date().toISOString(),data:store};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='fatloss_tracker_'+todayKey()+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportCSV(){
+  // Flatten one row per day
+  const habitIds=HABITS.map(h=>h.id);
+  const glucIds=GLUCOSE_POINTS.map(g=>g.id);
+  const headers=[
+    'date','day_of_week',
+    'weight_kg','body_fat_pct','waist_cm','steps',
+    'review_avg_glucose','review_carbs_under_50g','review_notes',
+    ...glucIds.map(g=>'gluc_'+g),
+    'habits_done','habits_total','habit_completion_pct',
+    'high_impact_done','high_impact_total','high_impact_pct',
+    ...habitIds
+  ];
+  const hHabits=HABITS.filter(h=>h.impact==='H');
+  const hIds=hHabits.map(h=>h.id);
+  const rows=[headers];
+  const keys=Object.keys(store).sort();
+  keys.forEach(k=>{
+    const d=store[k]||{};
+    const habits=d.habits||{};
+    const gluc=d.glucose||{};
+    const body=d.body||{};
+    const review=d.review||{};
+    const habitsDone=habitIds.filter(id=>habits[id]).length;
+    const hDone=hIds.filter(id=>habits[id]).length;
+    const dow=new Date(k+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'});
+    const row=[
+      k,dow,
+      body.weight||'',body.bfp||'',body.waist||'',d.steps||'',
+      review.avgGlucose||'',
+      review.carbsUnder50===true?'yes':review.carbsUnder50===false?'no':'',
+      (review.notes||'').replace(/"/g,'""').replace(/\n/g,' ').replace(/\r/g,' '),
+      ...glucIds.map(g=>gluc[g]!==undefined?gluc[g]:''),
+      habitsDone,habitIds.length,Math.round(habitsDone/habitIds.length*100),
+      hDone,hIds.length,Math.round(hDone/hIds.length*100),
+      ...habitIds.map(id=>habits[id]?1:0)
+    ];
+    rows.push(row);
+  });
+  const csv=rows.map(r=>r.map(c=>{
+    const s=String(c==null?'':c);
+    return /[",\n]/.test(s)?'"'+s+'"':s;
+  }).join(',')).join('\n');
+  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='fatloss_tracker_'+todayKey()+'.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importJSON(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const parsed=JSON.parse(e.target.result);
+      const incoming=parsed.data||parsed;
+      if(typeof incoming!=='object')throw new Error('Invalid file');
+      if(!confirm('Import will MERGE with existing data (incoming wins on conflicts). Continue?'))return;
+      Object.keys(incoming).forEach(k=>{store[k]=incoming[k];});
+      saveStore();
+      alert('Imported '+Object.keys(incoming).length+' days of data.');
+      renderToday();
+      renderDashboard();
+    }catch(e){
+      alert('Import failed: '+e.message);
+    }
+  };
+  r.readAsText(file);
+  event.target.value='';
+}
+
+function getDay(k){
+  if(!store[k])store[k]={habits:{},glucose:{},body:null,steps:null};
+  if(store[k].steps===undefined)store[k].steps=null;
+  return store[k];
+}
+
+function saveSteps(){
+  const v=document.getElementById('steps-input').value;
+  const day=getDay(todayKey());
+  day.steps=v?Number(v):null;
+  saveStore();
+  renderDashboard();
+}
+
+// ===== DAILY REVIEW =====
+function setCarbFlag(val){
+  const day=getDay(reviewDay);
+  if(!day.review)day.review={};
+  day.review.carbsUnder50=val;
+  saveStore();
+  updateCarbBtns();
+}
+
+function updateCarbBtns(){
+  const day=getDay(reviewDay);
+  const v=day.review?day.review.carbsUnder50:null;
+  const y=document.getElementById('review-carb-yes');
+  const n=document.getElementById('review-carb-no');
+  if(!y||!n)return;
+  y.style.background=v===true?'var(--green)':'var(--surface2)';
+  y.style.color=v===true?'white':'var(--text)';
+  y.style.borderColor=v===true?'var(--green)':'var(--border2)';
+  n.style.background=v===false?'var(--red)':'var(--surface2)';
+  n.style.color=v===false?'white':'var(--text)';
+  n.style.borderColor=v===false?'var(--red)':'var(--border2)';
+}
+
+function saveReview(){
+  const day=getDay(reviewDay);
+  if(!day.review)day.review={};
+  const ag=document.getElementById('review-avg-gluc').value;
+  const notes=document.getElementById('review-notes').value;
+  day.review.avgGlucose=ag?Number(ag):null;
+  day.review.notes=notes||'';
+  day.review.savedAt=new Date().toISOString();
+  // auto-tick the daily_review habit on the same day
+  day.habits['daily_review']=true;
+  saveStore();
+  renderReview();
+  alert('Daily review saved.');
+}
+
+function renderReview(){
+  const isToday=reviewDay===todayKey();
+  const lbl=document.getElementById('review-day-label');
+  if(lbl)lbl.textContent=fmtKey(reviewDay)+(isToday?' — Today':'');
+  const day=getDay(reviewDay);
+  const r=day.review||{};
+  const ag=document.getElementById('review-avg-gluc');
+  const nt=document.getElementById('review-notes');
+  const st=document.getElementById('review-status');
+  const gs=document.getElementById('review-gluc-stat');
+  if(!ag)return;
+  ag.value=r.avgGlucose!==undefined&&r.avgGlucose!==null?r.avgGlucose:'';
+  nt.value=r.notes||'';
+  if(gs){
+    if(r.avgGlucose){
+      const n=Number(r.avgGlucose);
+      const cls=n<=100?'g-ok':n<=120?'g-warn':'g-high';
+      gs.className='gluc-status '+cls;
+      gs.textContent=n.toFixed(0)+' mg/dL';
+    } else {
+      gs.className='gluc-status g-na';
+      gs.textContent='—';
+    }
+  }
+  if(st){
+    if(r.savedAt){
+      const t=new Date(r.savedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+      st.textContent='saved '+t;
+      st.style.color='var(--green)';
+    } else {
+      st.textContent='not saved';
+      st.style.color='var(--text3)';
+    }
+  }
+  updateCarbBtns();
+  renderReviewHistory();
+}
+
+function renderReviewHistory(){
+  const keys=Object.keys(store).filter(k=>store[k]?.review?.savedAt).sort().reverse().slice(0,14);
+  const el=document.getElementById('review-history');
+  if(!el)return;
+  if(keys.length===0){
+    el.innerHTML='<span style="font-size:12px;color:var(--text3)">No reviews saved yet</span>';
+    return;
+  }
+  let html='';
+  keys.forEach(k=>{
+    const r=store[k].review;
+    const gluc=r.avgGlucose?r.avgGlucose+' mg/dL':'—';
+    const glucC=r.avgGlucose?(r.avgGlucose<=100?'var(--green)':r.avgGlucose<=120?'var(--amber)':'var(--red)'):'var(--text3)';
+    const carb=r.carbsUnder50===true?'<span style="color:var(--green)">✓ &lt;50g</span>':r.carbsUnder50===false?'<span style="color:var(--red)">✗ over</span>':'<span style="color:var(--text3)">—</span>';
+    const notes=r.notes?r.notes.replace(/</g,'&lt;'):'';
+    html+=`<div style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="reviewDay='${k}';renderReview();window.scrollTo(0,0)">
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:${notes?'4px':'0'}">
+        <strong style="min-width:90px">${fmtKey(k)}</strong>
+        <span style="color:${glucC};font-weight:500">${gluc}</span>
+        <span style="font-size:11px">${carb}</span>
+      </div>
+      ${notes?`<div style="font-size:11px;color:var(--text2);line-height:1.5;padding-left:0">${notes.length>180?notes.slice(0,180)+'…':notes}</div>`:''}
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+// ===== ALARM SYSTEM =====
+let alarmTimers=[];
+
+function alarmsEnabled(){
+  return localStorage.getItem('fatloss_alarms')==='on';
+}
+
+function setAlarmState(on){
+  localStorage.setItem('fatloss_alarms',on?'on':'off');
+  updateAlarmBtn();
+}
+
+function updateAlarmBtn(){
+  const btn=document.getElementById('alarm-toggle');
+  if(!btn)return;
+  if(alarmsEnabled()){
+    btn.textContent='🔔 Alarms on';
+    btn.style.background='var(--H)';
+    btn.style.color='white';
+    btn.style.borderColor='var(--H)';
+  } else {
+    btn.textContent='🔕 Alarms off';
+    btn.style.background='var(--surface2)';
+    btn.style.color='var(--text)';
+    btn.style.borderColor='var(--border2)';
+  }
+}
+
+async function toggleAlarms(){
+  if(alarmsEnabled()){
+    clearAllAlarms();
+    setAlarmState(false);
+    alert('Alarms disabled.');
+    return;
+  }
+  if(!('Notification' in window)){
+    alert('Your browser does not support notifications.');
+    return;
+  }
+  let perm=Notification.permission;
+  if(perm==='default'){
+    perm=await Notification.requestPermission();
+  }
+  if(perm!=='granted'){
+    alert('Notification permission denied. Enable it in your browser settings to use alarms.');
+    return;
+  }
+  setAlarmState(true);
+  scheduleAlarmsForToday();
+  alert('Alarms enabled. Keep this tab open — you\'ll get a notification at each habit time.');
+}
+
+function clearAllAlarms(){
+  alarmTimers.forEach(t=>clearTimeout(t));
+  alarmTimers=[];
+}
+
+function parseHabitTime(t){
+  const m=t.match(/(\d+):(\d+)(am|pm)/i);
+  if(!m)return null;
+  let h=parseInt(m[1]),mn=parseInt(m[2]),ap=m[3].toLowerCase();
+  if(ap==='pm'&&h!==12)h+=12;
+  if(ap==='am'&&h===12)h=0;
+  const d=new Date();
+  d.setHours(h,mn,0,0);
+  return d;
+}
+
+function scheduleAlarmsForToday(){
+  clearAllAlarms();
+  if(!alarmsEnabled())return;
+  const now=Date.now();
+  HABITS.forEach(h=>{
+    const t=parseHabitTime(h.time);
+    if(!t)return;
+    const ms=t.getTime()-now;
+    if(ms<=0)return; // already past
+    const timer=setTimeout(()=>{
+      try{
+        new Notification('⏰ '+h.time+' — '+h.label.split('—')[0].trim(), {
+          body:h.label,
+          tag:'fatloss_'+h.id,
+          requireInteraction:false,
+        });
+      }catch(e){}
+    }, ms);
+    alarmTimers.push(timer);
+  });
+  // Re-schedule at midnight for next day
+  const midnight=new Date();
+  midnight.setHours(24,0,30,0);
+  const msToMidnight=midnight.getTime()-Date.now();
+  alarmTimers.push(setTimeout(scheduleAlarmsForToday, msToMidnight));
+}
+
+function setSort(mode){
+  sortMode=mode;
+  document.getElementById('sort-cat').classList.toggle('active', mode==='category');
+  document.getElementById('sort-time').classList.toggle('active', mode==='time');
+  renderToday();
+}
+
+function showView(name,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+  const renders={today:renderToday,review:renderReview,glucose:renderGlucose,body:renderBody,dashboard:renderDashboard,history:renderHistory,protocol:()=>{}};
+  if(renders[name])renders[name]();
+}
+
+function changeReviewDay(d){
+  const dt=new Date(reviewDay+'T12:00:00');
+  dt.setDate(dt.getDate()+d);
+  const nk=dt.toISOString().slice(0,10);
+  if(nk<=todayKey()){reviewDay=nk;renderReview();}
+}
+
+function changeDay(d){
+  const dt=new Date(currentDay+'T12:00:00');
+  dt.setDate(dt.getDate()+d);
+  const nk=dt.toISOString().slice(0,10);
+  if(nk<=todayKey()){currentDay=nk;renderToday();}
+}
+
+function changeGlucDay(d){
+  const dt=new Date(glucDay+'T12:00:00');
+  dt.setDate(dt.getDate()+d);
+  const nk=dt.toISOString().slice(0,10);
+  if(nk<=todayKey()){glucDay=nk;renderGlucose();}
+}
+
+function renderToday(){
+  const isToday=currentDay===todayKey();
+  document.getElementById('today-label').textContent=fmtKey(currentDay)+(isToday?' — Today':'');
+  const day=getDay(currentDay);
+
+  function habitRowHtml(h, extraLabel){
+    const done=!!day.habits[h.id];
+    const isH=h.impact==='H';
+    const isL=h.impact==='L';
+    const impactClass=isH?'high-impact':isL?'low-impact':'med-impact';
+    return `<div class="habit-row ${impactClass} ${done?'checked':''}" onclick="toggleHabit('${h.id}')">
+      <div class="hcheck ${done?(isH?'done-H':'done'):''}"></div>
+      <div class="habit-content">
+        <div class="habit-label">${h.label}${extraLabel?` <span style="font-size:10px;color:var(--text3);font-weight:400">[${extraLabel}]</span>`:''}</div>
+        <div class="habit-time">${h.time}</div>
+      </div>
+      <span class="impact-badge badge-${h.impact}">${h.impact}</span>
+    </div>`;
+  }
+
+  let html='';
+
+  if(sortMode==='category'){
+    const sections={};
+    HABITS.forEach(h=>{if(!sections[h.section])sections[h.section]=[];sections[h.section].push(h);});
+    for(const[sec,habits]of Object.entries(sections)){
+      const secDone=habits.filter(h=>day.habits[h.id]).length;
+      const secPct=Math.round((secDone/habits.length)*100);
+      const dotColor=secPct===100?'var(--green)':secPct>=50?'var(--amber)':'var(--border2)';
+      html+=`<div class="section-label" style="display:flex;align-items:center;justify-content:space-between">
+        <span>${sec}</span>
+        <span style="font-size:10px;color:var(--text3)">${secDone}/${habits.length}</span>
+      </div>
+      <div class="card">`;
+      habits.forEach(h=>{ html+=habitRowHtml(h, null); });
+      html+='</div>';
+    }
+  } else {
+    function toMins(t){
+      const m=t.match(/(\d+):(\d+)(am|pm)/i);
+      if(!m)return 0;
+      let h=parseInt(m[1]),mn=parseInt(m[2]),ap=m[3].toLowerCase();
+      if(ap==='pm'&&h!==12)h+=12;
+      if(ap==='am'&&h===12)h=0;
+      return h*60+mn;
+    }
+    const TIME_BLOCKS=[
+      {label:'Early morning',start:'5:30am',end:'7:29am'},
+      {label:'Breakfast & morning',start:'7:30am',end:'9:59am'},
+      {label:'Mid-morning',start:'10:00am',end:'11:59am'},
+      {label:'Midday & lunch',start:'12:00pm',end:'1:59pm'},
+      {label:'Afternoon',start:'2:00pm',end:'4:59pm'},
+      {label:'Evening training & dinner',start:'5:00pm',end:'6:59pm'},
+      {label:'Evening close-out',start:'7:00pm',end:'9:59pm'},
+    ];
+    const sorted=[...HABITS].sort((a,b)=>toMins(a.time)-toMins(b.time));
+    TIME_BLOCKS.forEach(block=>{
+      const startM=toMins(block.start), endM=toMins(block.end);
+      const inBlock=sorted.filter(h=>{ const m=toMins(h.time); return m>=startM&&m<=endM; });
+      if(inBlock.length===0)return;
+      const blockDone=inBlock.filter(h=>day.habits[h.id]).length;
+      html+=`<div class="section-label" style="display:flex;align-items:center;justify-content:space-between">
+        <span>${block.label} <span style="font-weight:400;font-size:9px;color:var(--text3)">${block.start} – ${block.end}</span></span>
+        <span style="font-size:10px;color:var(--text3)">${blockDone}/${inBlock.length}</span>
+      </div>
+      <div class="card">`;
+      inBlock.forEach(h=>{ html+=habitRowHtml(h, h.section); });
+      html+='</div>';
+    });
+  }
+
+  document.getElementById('habits-container').innerHTML=html;
+  updateHeaderProgress();
+}
+
+function updateHeaderProgress(){
+  const day=getDay(currentDay);
+  const done=HABITS.filter(h=>day.habits[h.id]).length;
+  const total=HABITS.length;
+  const pct=Math.round((done/total)*100);
+  document.getElementById('header-progress').textContent=done+'/'+total+' — '+pct+'%';
+  const bar=document.getElementById('main-prog');
+  bar.style.width=pct+'%';
+  bar.className='prog-bar'+(pct>=70?' ':pct>=40?' partial':' low');
+}
+
+function toggleHabit(id){
+  const day=getDay(currentDay);
+  day.habits[id]=!day.habits[id];
+  saveStore();
+  renderToday();
+}
+
+function glucColor(val,target){
+  if(!val&&val!==0)return'g-na';
+  if(val>=target[0]&&val<=target[1])return'g-ok';
+  if(val>target[1]*1.12)return'g-high';
+  return'g-warn';
+}
+
+function renderGlucose(){
+  document.getElementById('gluc-day-lbl').textContent=fmtKey(glucDay)+(glucDay===todayKey()?' (today)':'');
+  const day=getDay(glucDay);
+  let html='';
+  GLUCOSE_POINTS.forEach(g=>{
+    const val=day.glucose[g.id]!==undefined?day.glucose[g.id]:'';
+    const cls=val!==''?glucColor(Number(val),g.target):'g-na';
+    const display=val!==''?Number(val).toFixed(0)+' mg/dL':'—';
+    html+=`<div class="input-group">
+      <label style="min-width:170px">${g.label}</label>
+      <input type="number" id="gluc_${g.id}" value="${val}" placeholder="mg/dL" min="40" max="400" step="1" onchange="liveGlucColor('${g.id}',${JSON.stringify(g.target)})">
+      <span class="gluc-status ${cls}" id="gstat_${g.id}">${display}</span>
+    </div>`;
+  });
+  document.getElementById('glucose-inputs').innerHTML=html;
+  renderGlucHist();
+}
+
+function liveGlucColor(id,target){
+  const v=document.getElementById('gluc_'+id).value;
+  const el=document.getElementById('gstat_'+id);
+  if(!v){el.className='gluc-status g-na';el.textContent='—';return;}
+  const n=Number(v);
+  el.className='gluc-status '+glucColor(n,target);
+  el.textContent=n.toFixed(0)+' mg/dL';
+}
+
+function saveGlucose(){
+  const day=getDay(glucDay);
+  GLUCOSE_POINTS.forEach(g=>{
+    const v=document.getElementById('gluc_'+g.id).value;
+    if(v!=='')day.glucose[g.id]=Number(v);
+  });
+  saveStore();
+  renderGlucose();
+  alert('Glucose readings saved.');
+}
+
+function renderGlucHist(){
+  const keys=Object.keys(store).sort().slice(-7).reverse();
+  let html='';
+  keys.forEach(k=>{
+    const g=store[k]?.glucose?.fasting;
+    if(g===undefined)return;
+    const cls=glucColor(g,[70,90]);
+    html+=`<div class="trend-row"><span style="min-width:75px;color:var(--text2)">${fmtKey(k)}</span><div class="trend-bar-wrap"><div class="trend-bar" style="width:${Math.min(100,Math.round(g/2))}%;background:${g<=90?'var(--green)':g<=110?'var(--amber)':'var(--red)'}"></div></div><span class="gluc-status ${cls}" style="font-size:10px;padding:2px 6px">${g} mg/dL</span></div>`;
+  });
+  document.getElementById('glucose-hist').innerHTML=html||'<span style="font-size:12px;color:var(--text3)">No history yet</span>';
+}
+
+function renderBody(){
+  const today=todayKey();
+  document.getElementById('body-date').value=today;
+  const entries=Object.entries(store).filter(([k,v])=>v?.body).sort(([a],[b])=>b.localeCompare(a));
+  const met=document.getElementById('body-metrics');
+  if(entries.length>0){
+    const latest=entries[0][1].body;
+    const first=entries[entries.length-1][1].body;
+    const wDiff=latest.weight&&first.weight?(latest.weight-first.weight).toFixed(1):null;
+    const bDiff=latest.bfp&&first.bfp?(latest.bfp-first.bfp).toFixed(1):null;
+    const wCls=wDiff&&Number(wDiff)<0?'good':wDiff&&Number(wDiff)>0?'bad':'';
+    const bCls=bDiff&&Number(bDiff)<0?'good':bDiff&&Number(bDiff)>0?'bad':'';
+    met.innerHTML=`
+      <div class="metric-tile"><div class="metric-num">${latest.weight||'—'}</div><div class="metric-lbl">kg</div></div>
+      <div class="metric-tile"><div class="metric-num">${latest.bfp||'—'}%</div><div class="metric-lbl">Body fat</div></div>
+      <div class="metric-tile"><div class="metric-num ${wCls}">${wDiff?wDiff+'kg':'—'}</div><div class="metric-lbl">Change</div></div>
+    `;
+    let hist='';
+    entries.slice(0,10).forEach(([k,v])=>{
+      hist+=`<div class="trend-row"><span style="min-width:75px;color:var(--text2)">${fmtKey(k)}</span><span style="min-width:55px">${v.body.weight||'—'} kg</span><span style="min-width:50px">${v.body.bfp||'—'}% BF</span><span style="color:var(--text3)">${v.body.waist?v.body.waist+'cm':''}</span></div>`;
+    });
+    document.getElementById('body-hist').innerHTML=hist;
+  } else {
+    met.innerHTML='<div class="metric-tile" style="grid-column:span 3"><div style="font-size:12px;color:var(--text3);text-align:center;padding:8px">No entries yet</div></div>';
+    document.getElementById('body-hist').innerHTML='<span style="font-size:12px;color:var(--text3)">Log your first measurement above</span>';
+  }
+}
+
+function saveBody(){
+  const w=document.getElementById('body-weight').value;
+  const b=document.getElementById('body-bfp').value;
+  const wt=document.getElementById('body-waist').value;
+  const dt=document.getElementById('body-date').value||todayKey();
+  if(!w&&!b)return alert('Enter at least weight or BFP');
+  const day=getDay(dt);
+  day.body={weight:w?Number(w):null,bfp:b?Number(b):null,waist:wt?Number(wt):null};
+  saveStore();
+  renderBody();
+  alert('Body measurements saved.');
+}
+
+function getLast7(){
+  const keys=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);keys.push(d.toISOString().slice(0,10));}
+  return keys;
+}
+
+function calcStreak(){
+  let streak=0;const d=new Date();
+  while(true){
+    const k=d.toISOString().slice(0,10);
+    const day=store[k];
+    if(!day||Object.keys(day.habits||{}).length===0)break;
+    const done=HABITS.filter(h=>day.habits[h.id]).length;
+    if(done/HABITS.length<0.3)break;
+    streak++;d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+function renderDashboard(){
+  const last7=getLast7();
+  const tracked=last7.filter(k=>store[k]&&Object.keys(store[k].habits||{}).length>0);
+  const n=tracked.length||1;
+  const scores={};HABITS.forEach(h=>scores[h.id]=0);
+  tracked.forEach(k=>{const day=getDay(k);HABITS.forEach(h=>{if(day.habits[h.id])scores[h.id]++;});});
+  const overallPct=Math.round((Object.values(scores).reduce((a,b)=>a+b,0)/(HABITS.length*n))*100);
+  const hHabits=HABITS.filter(h=>h.impact==='H');
+  const hPct=Math.round((hHabits.reduce((a,h)=>a+(scores[h.id]||0),0)/(hHabits.length*n))*100);
+  const streak=calcStreak();
+  const todayStore=getDay(todayKey());
+  const todaySteps=todayStore.steps||0;
+  const stepsCls=todaySteps>=10000?'good':todaySteps>=7000?'warn':todaySteps>0?'bad':'';
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="metric-tile"><div class="metric-num ${overallPct>=70?'good':overallPct>=50?'warn':'bad'}">${overallPct}%</div><div class="metric-lbl">All habits</div></div>
+    <div class="metric-tile"><div class="metric-num ${hPct>=70?'good':hPct>=50?'warn':'bad'}">${hPct}%</div><div class="metric-lbl">High-impact</div></div>
+    <div class="metric-tile"><div class="metric-num">${streak}</div><div class="metric-lbl">Day streak</div></div>
+    <div class="metric-tile" style="grid-column:span 3"><div class="metric-num ${stepsCls}">${todaySteps.toLocaleString()} <span style="font-size:14px;color:var(--text2);font-weight:400">/ 10,000</span></div><div class="metric-lbl">Today's steps</div></div>
+  `;
+  // populate steps input
+  const stepsInp=document.getElementById('steps-input');
+  if(stepsInp){
+    stepsInp.value=todayStore.steps||'';
+    const ss=document.getElementById('steps-status');
+    if(ss){
+      if(todaySteps>=10000){ss.className='gluc-status g-ok';ss.textContent='✓ goal';}
+      else if(todaySteps>=7000){ss.className='gluc-status g-warn';ss.textContent='close';}
+      else if(todaySteps>0){ss.className='gluc-status g-high';ss.textContent='low';}
+      else {ss.className='gluc-status g-na';ss.textContent='—';}
+    }
+  }
+  // 7-day steps trend
+  let stepsHtml='';
+  last7.forEach(k=>{
+    const s=store[k]?.steps||0;
+    const pct=Math.min(100,Math.round(s/10000*100));
+    const c=s>=10000?'var(--green)':s>=7000?'var(--amber)':s>0?'var(--red)':'var(--text3)';
+    stepsHtml+=`<div class="trend-row"><span style="min-width:75px;color:var(--text2)">${fmtKey(k)}</span><div class="trend-bar-wrap"><div class="trend-bar" style="width:${pct}%;background:${c}"></div></div><span style="font-size:11px;font-weight:600;min-width:50px;text-align:right;color:${c}">${s.toLocaleString()}</span></div>`;
+  });
+  const sw=document.getElementById('steps-week');
+  if(sw)sw.innerHTML=stepsHtml;
+  const hSorted=hHabits.map(h=>({...h,pct:Math.round((scores[h.id]||0)/n*100)})).sort((a,b)=>a.pct-b.pct);
+  let dHtml='';
+  hSorted.forEach(h=>{
+    const c=h.pct>=70?'var(--green)':h.pct>=40?'var(--amber)':'var(--red)';
+    dHtml+=`<div class="disc-row"><span class="disc-name">${h.label}</span><div class="disc-bar-wrap"><div class="disc-bar-fill" style="width:${h.pct}%;background:${c}"></div></div><span class="disc-pct" style="color:${c}">${h.pct}%</span></div>`;
+  });
+  document.getElementById('discipline-list').innerHTML=dHtml||'<span style="font-size:12px;color:var(--text3)">Complete habits to see scores</span>';
+  const weak=hSorted.filter(h=>h.pct<60).slice(0,4);
+  const suggMap={
+    train:'45-min evening session is your only formal training — protect it. Lay clothes out at the gym door. If you miss it, double up walks tomorrow.',
+    breakfast:'Missing breakfast protein collapses hunger control all day. 3 eggs + cottage cheese takes 6 minutes.',
+    fiber_am:'Soluble fiber boosts GLP-1 (your natural Ozempic). Psyllium takes 10 seconds.',
+    fiber_lunch:'Stacking psyllium across all 3 meals hits 15g/day — biggest natural appetite suppressant on VLCHF.',
+    fiber_dinner:'Hit the 10–15g/day fiber target. Critical for satiety during the clean fast window.',
+    post_lunch_walk:'Post-lunch walk is your #1 daytime glucose tool. Set a 1pm alarm. Even 10 min counts on the Libre.',
+    post_dinner_walk:'Post-dinner walk + calf raises = visceral fat double-punch and overnight glucose clearance.',
+    calf_raises:'Calf raises post-dinner reduce blood glucose spikes by up to 52%. Libre will confirm within a week.',
+    sleep:'Sleep is the master switch. Missing it raises ghrelin 24%, crashes testosterone, doubles visceral fat storage. 9:30pm hard stop.',
+    kitchen_closed:'6pm cutoff is your strongest fat-loss lever. Late eating spikes insulin overnight and deposits visceral fat directly. Brush teeth at 7pm as the close signal.',
+    libre_lunch:'Libre tells you which meals work. 30 sec of data each lunch tells you whether avocado + olive oil ratios are dialed.',
+    libre_dinner:'Post-dinner Libre is the most useful single reading — target <120. If higher, calf raises and walk extend to 30 min.',
+    mindfulness:'10 min mindfulness blunts the AM cortisol spike that activates visceral fat storage enzymes. Especially important on Lexapro.',
+    mag_glycinate:'Magnesium glycinate 30 min before bed deepens sleep and raises nocturnal testosterone. Takes 5 seconds.',
+    water_wake:'Front-loading water + psyllium primes appetite control for the whole day. Non-negotiable first action.',
+    weigh:'Weekly Monday weigh-in is the trend that matters. Fasting Libre daily — that\'s the real metric.',
+    sunlight:'10 min AM sunlight anchors your circadian rhythm and supports 9:30pm sleep onset. Worth more than coffee.',
+  };
+  let sHtml='';
+  if(weak.length===0){
+    sHtml='<div class="suggestion">Excellent — all high-impact habits above 60%. Push every one to 85%+ this week.</div>';
+  }else{
+    weak.forEach(h=>{
+      const s=suggMap[h.id]||`"${h.label}" is at ${h.pct}% — this is a high-impact habit. Make it your priority this week.`;
+      sHtml+=`<div class="suggestion">${s}</div>`;
+    });
+  }
+  document.getElementById('suggestions').innerHTML=sHtml;
+  let wHtml='';
+  last7.forEach(k=>{
+    const day=store[k];
+    const done=day?HABITS.filter(h=>day.habits[h.id]).length:0;
+    const pct=Math.round((done/HABITS.length)*100);
+    const c=pct>=70?'var(--green)':pct>=40?'var(--amber)':done>0?'var(--red)':'var(--text3)';
+    wHtml+=`<div class="trend-row"><span style="min-width:75px;color:var(--text2)">${fmtKey(k)}</span><div class="trend-bar-wrap"><div class="trend-bar" style="width:${pct}%;background:${c}"></div></div><span style="font-size:11px;font-weight:600;min-width:32px;text-align:right;color:${c}">${pct}%</span></div>`;
+  });
+  document.getElementById('week-view').innerHTML=wHtml;
+}
+
+function renderHistory(){
+  let cHtml='<div class="cal-grid">';
+  ['S','M','T','W','T','F','S'].forEach(d=>cHtml+=`<div style="font-size:10px;text-align:center;color:var(--text3);padding:2px">${d}</div>`);
+  const start=new Date();start.setDate(start.getDate()-29);
+  const startDay=start.getDay();
+  for(let i=0;i<startDay;i++)cHtml+='<div></div>';
+  for(let i=0;i<30;i++){
+    const d=new Date(start);d.setDate(d.getDate()+i);
+    const k=d.toISOString().slice(0,10);
+    const day=store[k];
+    const done=day?HABITS.filter(h=>day.habits[h.id]).length:0;
+    const pct=Math.round((done/HABITS.length)*100);
+    const bg=pct>=70?'#1a7a50':pct>=40?'#b07d12':done>0?'#a32020':'var(--surface2)';
+    const tc=done>0?'white':'var(--text3)';
+    cHtml+=`<div class="cal-dot" style="background:${bg};color:${tc}" title="${k}: ${pct}%">${d.getDate()}</div>`;
+  }
+  cHtml+='</div>';
+  document.getElementById('calendar').innerHTML=cHtml;
+  const gkeys=Object.keys(store).sort().filter(k=>store[k]?.glucose?.fasting!==undefined).slice(-14);
+  let gHtml='';
+  gkeys.reverse().forEach(k=>{
+    const g=store[k].glucose.fasting;
+    const cls=glucColor(g,[70,90]);
+    gHtml+=`<div class="trend-row"><span style="min-width:75px;color:var(--text2)">${fmtKey(k)}</span><div class="trend-bar-wrap"><div class="trend-bar" style="width:${Math.min(100,Math.round(g/1.8))}%;background:${g<=90?'var(--green)':g<=110?'var(--amber)':'var(--red)'}"></div></div><span class="gluc-status ${cls}" style="font-size:10px;padding:2px 6px">${g} mg/dL</span></div>`;
+  });
+  document.getElementById('gluc-trend').innerHTML=gHtml||'<span style="font-size:12px;color:var(--text3)">Log fasting glucose daily to see trend</span>';
+  const wkeys=Object.keys(store).sort().filter(k=>store[k]?.body?.weight).slice(-14);
+  let wHtml='';
+  wkeys.reverse().forEach(k=>{
+    const w=store[k].body.weight;
+    const b=store[k].body.bfp;
+    wHtml+=`<div class="trend-row"><span style="min-width:75px;color:var(--text2)">${fmtKey(k)}</span><span style="min-width:55px;font-weight:500">${w} kg</span><span style="color:var(--text2)">${b?b+'% BF':''}</span></div>`;
+  });
+  document.getElementById('weight-trend').innerHTML=wHtml||'<span style="font-size:12px;color:var(--text3)">Log weight to see trend</span>';
+}
+
+function init(){
+  // Migrate old data if present
+  try{
+    const oldData=localStorage.getItem('fatloss_v3');
+    const newData=localStorage.getItem('fatloss_v4');
+    if(oldData&&!newData){
+      localStorage.setItem('fatloss_v4',oldData);
+    }
+  }catch(e){}
+  loadStore();
+  const today=new Date();
+  document.getElementById('header-date').textContent=today.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  renderToday();
+  updateAlarmBtn();
+  if(alarmsEnabled() && 'Notification' in window && Notification.permission==='granted'){
+    scheduleAlarmsForToday();
+  }
+  // Show banner by default; tryRestoreLiveSync will hide it if sync is active
+  const banner=document.getElementById('sync-banner');
+  if(banner)banner.style.display='block';
+  tryRestoreLiveSync();
+}
+
+init();
+</script>
+</body>
+</html>

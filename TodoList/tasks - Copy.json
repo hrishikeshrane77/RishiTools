@@ -1,0 +1,267 @@
+{
+  "tasks": [
+    {
+      "id": "qt7u8igmohhmc1v",
+      "text": "Completed sample item",
+      "category": "done",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "done",
+      "createdAt": "2026-04-27T17:45:06.691Z",
+      "completedAt": "2026-04-27T17:45:06.691Z",
+      "order": 1
+    },
+    {
+      "id": "qabzfrhmohhnzff",
+      "text": "Actions to close with Jyoti (CVIS WWPP direction, WWTP strategy, Org actions)[Jyoti]",
+      "category": "done",
+      "note": "",
+      "dueDate": "",
+      "tags": [
+        "mgr"
+      ],
+      "status": "done",
+      "createdAt": "2026-04-27T17:46:23.643Z",
+      "completedAt": "2026-05-06T08:22:14.910Z",
+      "order": 7
+    },
+    {
+      "id": "b63ephvmoijs9f7",
+      "text": "Schedule Jyoti connect",
+      "category": "done",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "done",
+      "createdAt": "2026-04-28T11:33:28.627Z",
+      "completedAt": "2026-04-28T15:19:00.466Z",
+      "order": 4
+    },
+    {
+      "id": "qqqr173moijs9f7",
+      "text": "Schedule Karley connect",
+      "category": "done",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "done",
+      "createdAt": "2026-04-28T11:33:28.627Z",
+      "completedAt": "2026-04-28T15:18:56.989Z",
+      "order": 2
+    },
+    {
+      "id": "baact1mmoijsu99",
+      "text": "Get IRC appointment",
+      "category": "done",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "done",
+      "createdAt": "2026-04-28T11:33:55.629Z",
+      "completedAt": "2026-04-28T15:18:59.303Z",
+      "order": 3
+    },
+    {
+      "id": "7on2n9dmoirw5mn",
+      "text": "Create the WWTP presentation for Next week",
+      "category": "done",
+      "note": "",
+      "dueDate": "2026-05-01",
+      "tags": [],
+      "status": "done",
+      "createdAt": "2026-04-28T15:20:27.263Z",
+      "completedAt": "2026-05-06T08:22:04.034Z",
+      "order": 6
+    },
+    {
+      "id": "c8b28jzmoj5i2kz",
+      "text": "Post CVUS Role",
+      "category": "inbox",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "active",
+      "createdAt": "2026-04-28T21:41:24.755Z",
+      "completedAt": "",
+      "order": 1
+    },
+    {
+      "id": "acs021zmoj5ns8u",
+      "text": "Close CVIS WWTP strategy",
+      "category": "inbox",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "active",
+      "createdAt": "2026-04-28T21:45:51.294Z",
+      "completedAt": "",
+      "order": 2
+    },
+    {
+      "id": "ha2tez0moj5ns8u",
+      "text": "Operationalize Rishi's charter",
+      "category": "inbox",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "active",
+      "createdAt": "2026-04-28T21:45:51.294Z",
+      "completedAt": "",
+      "order": 3
+    },
+    {
+      "id": "e1y8cxfmoj5ns8u",
+      "text": "Define Team Priorities",
+      "category": "inbox",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "active",
+      "createdAt": "2026-04-28T21:45:51.294Z",
+      "completedAt": "",
+      "order": 4
+    },
+    {
+      "id": "38ox7e0moj5ns8u",
+      "text": "Review WWTP actions from Nic",
+      "category": "done",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "done",
+      "createdAt": "2026-04-28T21:45:51.294Z",
+      "completedAt": "2026-05-06T08:21:24.718Z",
+      "order": 5
+    },
+    {
+      "id": "9wezonjmotsfqlq",
+      "text": "Create the NPI tracker, Send John Barlow like emails",
+      "category": "inbox",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "active",
+      "createdAt": "2026-05-06T08:21:08.846Z",
+      "completedAt": "",
+      "order": 5
+    },
+    {
+      "id": "27op3hkmotsfqlq",
+      "text": "Define WWTP AVS plan",
+      "category": "inbox",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "active",
+      "createdAt": "2026-05-06T08:21:08.846Z",
+      "completedAt": "",
+      "order": 6
+    },
+    {
+      "id": "b4sd5vgmotsgq0k",
+      "text": "Start CVIS full WWTP/Technology strategy",
+      "category": "inbox",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "active",
+      "createdAt": "2026-05-06T08:21:54.740Z",
+      "completedAt": "",
+      "order": 7
+    },
+    {
+      "id": "t3egbuumotshft0",
+      "text": "Make China org moves",
+      "category": "inbox",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "active",
+      "createdAt": "2026-05-06T08:22:28.164Z",
+      "completedAt": "",
+      "order": 8
+    },
+    {
+      "id": "hmkcym0motsie30",
+      "text": "Understand ICAR portfolio and products",
+      "category": "inbox",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "active",
+      "createdAt": "2026-05-06T08:23:12.588Z",
+      "completedAt": "",
+      "order": 9
+    },
+    {
+      "id": "pdwv2n8motveexs",
+      "text": "Review budget and set up ARC Ops",
+      "category": "inbox",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "active",
+      "createdAt": "2026-05-06T09:44:05.920Z",
+      "completedAt": "",
+      "order": 10
+    },
+    {
+      "id": "x5xdr84motvj0hz",
+      "text": "Create CVIS Engineering DL. and leadership DL",
+      "category": "inbox",
+      "note": "",
+      "dueDate": "",
+      "tags": [],
+      "status": "active",
+      "createdAt": "2026-05-06T09:47:40.487Z",
+      "completedAt": "",
+      "order": 11
+    }
+  ],
+  "chatMessages": [
+    {
+      "role": "system",
+      "content": "Imported."
+    }
+  ],
+  "extraBuckets": [],
+  "tags": [
+    {
+      "id": "avs",
+      "name": "AVS",
+      "color": "#1a5c3a"
+    },
+    {
+      "id": "icar",
+      "name": "ICAR",
+      "color": "#1a3a5c"
+    },
+    {
+      "id": "cvis",
+      "name": "CVIS",
+      "color": "#5c1a3a"
+    },
+    {
+      "id": "cvus",
+      "name": "CVUS",
+      "color": "#5c3a1a"
+    },
+    {
+      "id": "igs",
+      "name": "IGS",
+      "color": "#3a1a5c"
+    },
+    {
+      "id": "mgr",
+      "name": "MGR",
+      "color": "#df1a0c"
+    },
+    {
+      "id": "self",
+      "name": "SELF",
+      "color": "#2edc31"
+    }
+  ],
+  "savedAt": "2026-05-06T09:47:41.490Z"
+}

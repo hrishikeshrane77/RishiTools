@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rishi TodoList</title>
+  <style>
+    :root {
+      --bg: #eef0f4;
+      --panel: #ffffff;
+      --panel-2: #f6f7fb;
+      --text: #1f2430;
+      --muted: #6b7280;
+      --line: #d8dce6;
+      --purple: #6f2dbd;
+      --purple-2: #8b5cf6;
+      --good: #2e8b57;
+      --warn: #d97706;
+      --danger: #c2410c;
+      --shadow: 0 8px 24px rgba(31, 36, 48, 0.08);
+      --radius: 16px;
+      --highlight: #efe7ff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .app { max-width: 1500px; margin: 0 auto; padding: 18px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand-badge {
+      width:42px; height:42px; display:grid; place-items:center; border-radius:12px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-2)); color:#fff; font-weight:900; box-shadow:var(--shadow);
+    }
+    h1,h2,h3,h4,p { margin-top:0; }
+    .subtitle { color:var(--muted); margin:0; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+    .tab-btn, button, .file-label {
+      border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:12px;
+      padding:10px 14px; font-size:14px; cursor:pointer; transition:0.18s ease; text-decoration:none;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .tab-btn.active, button.primary { background: linear-gradient(135deg, var(--purple), var(--purple-2)); color:#fff; border-color:transparent; font-weight:700; }
+    .tab-btn:hover, button:hover, .file-label:hover { transform:translateY(-1px); border-color:var(--purple-2); }
+    button.ghost { background:transparent; }
+    button.warn { background:#fff4e5; color:#9a3412; }
+    button.danger { background:#fff1f2; color:#9f1239; }
+    button.good { background:#ecfdf3; color:#166534; }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+    .grid { display:grid; gap:16px; }
+    .grid-2 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+    .grid-5 { grid-template-columns:repeat(5, minmax(0, 1fr)); }
+    @media (max-width:1100px) { .grid-2,.grid-3,.grid-4,.grid-5 { grid-template-columns:1fr; } }
+    .card {
+      background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow);
+    }
+    .section-title { color: var(--purple); margin-bottom: 0; }
+    .card-header { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; }
+    .row > * { flex:1 1 0; }
+    .row.tight > * { flex:0 0 auto; }
+    .stat-card { cursor:pointer; }
+    .stat-card .number { font-size:30px; font-weight:800; line-height:1; margin-top:6px; }
+    .stat-card .meta { color:var(--muted); }
+    .quick-buttons { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    label { display:block; margin-bottom:6px; color:var(--muted); font-size:13px; font-weight:600; }
+    input[type="text"], textarea {
+      width:100%; padding:12px 13px; border-radius:12px; border:1px solid var(--line);
+      background:var(--panel-2); color:var(--text); outline:none; font-size:14px;
+    }
+    textarea { min-height:110px; resize:vertical; }
+    .status { color:var(--muted); font-size:13px; min-height:18px; margin-top:8px; }
+    .pill {
+      display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:6px 10px;
+      border:1px solid var(--line); background:var(--panel-2); font-size:12px; color:var(--muted);
+    }
+    .task-list { display:flex; flex-direction:column; gap:10px; min-height:50px; }
+    .task-item { border:1px solid var(--line); border-radius:14px; padding:12px; background:var(--panel-2); }
+    .task-item.dragging { opacity:0.5; }
+    .task-item.drop-before { border-top:3px solid var(--purple); }
+    .task-main { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+    .task-title { font-weight:700; margin-bottom:4px; }
+    .meta { color:var(--muted); font-size:13px; }
+    .empty { color:var(--muted); padding:14px 4px; }
+    .bucket-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+    @media (max-width:1100px) { .bucket-grid { grid-template-columns:1fr; } }
+    .bucket-section.highlighted { outline: 3px solid var(--highlight); background: #fbf9ff; }
+    .bucket-dropzone { min-height:48px; }
+    .inline-note {
+      margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    }
+    .inline-note input { flex:1 1 220px; }
+    canvas { width:100%; max-width:100%; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    .chat-window {
+      min-height:300px; max-height:420px; overflow:auto; border:1px solid var(--line); border-radius:14px;
+      padding:12px; background:#fff; display:flex; flex-direction:column; gap:10px;
+    }
+    .bubble { max-width:85%; padding:11px 12px; border-radius:14px; white-space:pre-wrap; }
+    .bubble.system { background:#f3f4f6; color:var(--muted); }
+    .bubble.user { background:#ede9fe; align-self:flex-end; }
+    .bubble.assistant { background:#f8fafc; align-self:flex-start; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">R</div>
+        <div>
+          <h1 style="margin-bottom:6px;">Rishi TodoList</h1>
+          <p class="subtitle">Dashboard + workflow in one TodoList tab, plus Reports, Chat, and Settings.</p>
+        </div>
+      </div>
+      <div class="row tight">
+        <button id="quickSaveBtn" class="primary">Save Snapshot</button>
+        <button id="resetDemoBtn" class="ghost">Load Sample Data</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-target="tab-todolist" type="button">TodoList</button>
+      <button class="tab-btn" data-target="tab-reports" type="button">Reports</button>
+      <button class="tab-btn" data-target="tab-chat" type="button">Chat</button>
+      <button class="tab-btn" data-target="tab-settings" type="button">Settings</button>
+    </div>
+
+    <section id="tab-todolist" class="tab-content active">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <h2 class="section-title">Dashboard</h2>
+          <span id="dashboardSummaryPill" class="pill">0 active items</span>
+        </div>
+        <div class="grid grid-5">
+          <div class="card stat-card" data-scroll-target="section-inbox">
+            <div class="meta">Inbox</div>
+            <div class="number" id="countInbox">0</div>
+            <div class="quick-buttons"><button type="button" data-go-target="section-inbox">Go to Inbox</button></div>
+          </div>
+          <div class="card stat-card" data-scroll-target="section-today">
+            <div class="meta">Today</div>
+            <div class="number" id="countToday">0</div>
+            <div class="quick-buttons"><button type="button" data-go-target="section-today">Go to Today</button></div>
+          </div>
+          <div class="card stat-card" data-scroll-target="section-scheduled">
+            <div class="meta">Scheduled</div>
+            <div class="number" id="countScheduled">0</div>
+            <div class="quick-buttons"><button type="button" data-go-target="section-scheduled">Go to Scheduled</button></div>
+          </div>
+          <div class="card stat-card" data-scroll-target="section-strategic">
+            <div class="meta">Strategic</div>
+            <div class="number" id="countStrategic">0</div>
+            <div class="quick-buttons"><button type="button" data-go-target="section-strategic">Go to Strategic</button></div>
+          </div>
+          <div class="card stat-card" data-scroll-target="section-waiting">
+            <div class="meta">Waiting</div>
+            <div class="number" id="countWaiting">0</div>
+            <div class="quick-buttons"><button type="button" data-go-target="section-waiting">Go to Waiting</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-header"><h2 class="section-title">Enter Raw Actions</h2><span class="pill">Multiple lines</span></div>
+          <label for="captureText">Raw task entry</label>
+          <textarea id="captureText" placeholder="One task per line&#10;example: john report&#10;email finance&#10;book dentist"></textarea>
+          <div class="row tight" style="margin-top:14px;">
+            <button id="cleanAndAddBtn" class="primary">Clean and Add to Inbox</button>
+            <button id="clearCaptureBtn" class="ghost">Clear</button>
+          </div>
+          <div id="captureStatus" class="status">Ready.</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="section-title">Inbox Actions</h2><span class="pill">Checkbox workflow</span></div>
+          <p class="subtitle" style="margin-bottom:12px;">Select inbox items, then move them into Today, Scheduled, Strategic, or Waiting.</p>
+          <div class="row tight">
+            <button id="moveSelectedTodayBtn">T</button>
+            <button id="moveSelectedScheduledBtn">Sch</button>
+            <button id="moveSelectedStrategicBtn">Stra</button>
+            <button id="moveSelectedWaitingBtn">Wait</button>
+          </div>
+          <div class="row tight" style="margin-top:10px;">
+            <button id="selectAllInboxBtn" class="ghost">Select All Inbox</button>
+            <button id="deleteSelectedInboxBtn" class="danger">Delete Selected</button>
+            <button id="refreshTodoBtn" class="ghost">Refresh</button>
+          </div>
+          <div id="selectedInboxCount" class="status">0 selected</div>
+        </div>
+      </div>
+
+      <div id="section-inbox" class="card bucket-section" style="margin-bottom:16px;">
+        <div class="card-header"><h2 class="section-title">Inbox</h2><span class="pill">Cleaned items waiting for placement</span></div>
+        <div id="inboxList" class="task-list"></div>
+      </div>
+
+      <div class="bucket-grid">
+        <section id="section-today" class="card bucket-section">
+          <div class="card-header"><h2 class="section-title">Today</h2><span class="pill">Drag to reorder</span></div>
+          <div id="todayList" class="task-list bucket-dropzone" data-category="today"></div>
+        </section>
+        <section id="section-scheduled" class="card bucket-section">
+          <div class="card-header"><h2 class="section-title">Scheduled</h2><span class="pill">Freeform Date/Note</span></div>
+          <div id="scheduledList" class="task-list bucket-dropzone" data-category="scheduled"></div>
+        </section>
+        <section id="section-strategic" class="card bucket-section">
+          <div class="card-header"><h2 class="section-title">Strategic</h2><span class="pill">Drag to reorder</span></div>
+          <div id="strategicList" class="task-list bucket-dropzone" data-category="strategic"></div>
+        </section>
+        <section id="section-waiting" class="card bucket-section">
+          <div class="card-header"><h2 class="section-title">Waiting</h2><span class="pill">Drag to reorder</span></div>
+          <div id="waitingList" class="task-list bucket-dropzone" data-category="waiting"></div>
+        </section>
+      </div>
+
+      <section id="section-done" class="card bucket-section" style="margin-top:16px;">
+        <div class="card-header"><h2 class="section-title">Done</h2><span class="pill">Completed items</span></div>
+        <div id="doneList" class="task-list bucket-dropzone" data-category="done"></div>
+      </section>
+    </section>
+
+    <section id="tab-reports" class="tab-content">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><h2 class="section-title">Done Analytics by Week</h2><button id="refreshReportsBtn" class="ghost">Refresh Reports</button></div>
+          <canvas id="weeklyDoneCanvas" width="760" height="320"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="section-title">Weekly Totals</h2><span class="pill">Done</span></div>
+          <div id="weeklyTotalsList" class="task-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-chat" class="tab-content">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><h2 class="section-title">Chat</h2><span id="chatModelBadge" class="pill">model: n/a</span></div>
+          <div id="chatWindow" class="chat-window"></div>
+          <label for="chatInput" style="margin-top:12px;">Message</label>
+          <textarea id="chatInput" placeholder="Ask about your tasks, focus, priorities, or scheduling..."></textarea>
+          <div class="row tight" style="margin-top:10px;">
+            <button id="insertContextBtn" class="ghost">Insert Task Context</button>
+            <button id="sendChatBtn" class="primary">Send</button>
+            <button id="clearChatBtn" class="ghost">Clear Chat</button>
+          </div>
+          <div id="chatStatus" class="status">Ready.</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="section-title">Prompt Suggestions</h2><span class="pill">Quick start</span></div>
+          <div id="promptSuggestions" class="task-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="tab-content">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><h2 class="section-title">Ollama Settings</h2><span class="pill">Connection</span></div>
+          <label for="ollamaUrl">Base URL</label>
+          <input type="text" id="ollamaUrl" value="http://localhost:11434" />
+          <label for="ollamaModel" style="margin-top:12px;">Model</label>
+          <input type="text" id="ollamaModel" value="llama3.2" />
+          <div class="row tight" style="margin-top:12px;">
+            <button id="testOllamaBtn">Test Connection</button>
+            <button id="saveSettingsBtn" class="primary">Save Settings</button>
+          </div>
+          <div id="ollamaStatus" class="status">Not tested yet.</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="section-title">Data Load and Save</h2><span class="pill">JSON</span></div>
+          <div class="row tight">
+            <input type="file" id="loadFileInput" accept="application/json" />
+            <button id="loadDataBtn">Load Data</button>
+            <button id="saveDataBtn" class="primary">Save Data</button>
+            <button id="saveBackupBtn" class="ghost">Save Backup</button>
+          </div>
+          <div id="dataStatus" class="status">No import or export run yet.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'rishi-todolist-v5';
+    const SETTINGS_KEY = 'rishi-todolist-settings-v5';
+    const state = {
+      activeTab: 'tab-todolist',
+      tasks: [],
+      selectedInboxIds: new Set(),
+      chatMessages: [],
+      dragTaskId: null
+    };
+
+    function byId(id) { return document.getElementById(id); }
+    function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+    function nowIso() { return new Date().toISOString(); }
+    function todayDate() { return new Date().toISOString().slice(0, 10); }
+    function settings() { return { ollamaUrl: byId('ollamaUrl').value.trim() || 'http://localhost:11434', ollamaModel: byId('ollamaModel').value.trim() || 'llama3.2' }; }
+    function setStatus(id, message) { const el = byId(id); if (el) el.textContent = message; }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function cleanActionText(raw) {
+      let text = String(raw || '').trim().replace(/\s+/g, ' ');
+      if (!text) return '';
+      text = text.replace(/^[\-\*\d\.\)\s]+/, '');
+      const lower = text.toLowerCase();
+      const verbMap = {
+        'email ': 'Email ', 'call ': 'Call ', 'review ': 'Review ', 'send ': 'Send ', 'book ': 'Book ',
+        'schedule ': 'Schedule ', 'draft ': 'Draft ', 'follow up ': 'Follow up ', 'buy ': 'Buy ',
+        'pay ': 'Pay ', 'finish ': 'Finish ', 'update ': 'Update ', 'check ': 'Check ', 'prepare ': 'Prepare '
+      };
+      for (const [prefix, replacement] of Object.entries(verbMap)) {
+        if (lower.startsWith(prefix)) return replacement + text.slice(prefix.length).trim();
+      }
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function defaultSampleData() {
+      return [
+        { id: uid(), text: 'Review top 3 priorities for today', category: 'today', note: '', status: 'active', createdAt: nowIso(), completedAt: '', order: 1 },
+        { id: uid(), text: 'Schedule design review with team', category: 'scheduled', note: '2026-04-15', status: 'active', createdAt: nowIso(), completedAt: '', order: 1 },
+        { id: uid(), text: 'Clarify quarterly strategy draft', category: 'strategic', note: '', status: 'active', createdAt: nowIso(), completedAt: '', order: 1 },
+        { id: uid(), text: 'Waiting on vendor pricing update', category: 'waiting', note: '', status: 'active', createdAt: nowIso(), completedAt: '', order: 1 },
+        { id: uid(), text: 'Book annual physical', category: 'inbox', note: '', status: 'active', createdAt: nowIso(), completedAt: '', order: 1 },
+        { id: uid(), text: 'Close completed sample item', category: 'done', note: '', status: 'done', createdAt: nowIso(), completedAt: nowIso(), order: 1 }
+      ];
+    }
+
+    function normalizeTask(task) {
+      return {
+        id: task.id || uid(),
+        text: String(task.text || '').trim(),
+        category: task.category || (task.status === 'done' ? 'done' : 'inbox'),
+        note: task.note || task.dueDate || '',
+        status: task.status || (task.category === 'done' ? 'done' : 'active'),
+        createdAt: task.createdAt || nowIso(),
+        completedAt: task.completedAt || '',
+        order: Number.isFinite(task.order) ? task.order : 1
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        tasks: state.tasks,
+        chatMessages: state.chatMessages,
+        activeTab: state.activeTab
+      }));
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings()));
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        state.tasks = Array.isArray(saved.tasks) && saved.tasks.length ? saved.tasks.map(normalizeTask) : defaultSampleData();
+        state.chatMessages = Array.isArray(saved.chatMessages) && saved.chatMessages.length ? saved.chatMessages : [{ role: 'system', content: 'Chat ready. Configure Ollama in Settings, then ask for help with your task lists.' }];
+        state.activeTab = typeof saved.activeTab === 'string' ? saved.activeTab : 'tab-todolist';
+      } catch (err) {
+        state.tasks = defaultSampleData();
+        state.chatMessages = [{ role: 'system', content: 'State reset because local data could not be read.' }];
+      }
+      try {
+        const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        if (savedSettings.ollamaUrl) byId('ollamaUrl').value = savedSettings.ollamaUrl;
+        if (savedSettings.ollamaModel) byId('ollamaModel').value = savedSettings.ollamaModel;
+      } catch (err) {}
+      normalizeOrders();
+    }
+
+    function normalizeOrders() {
+      ['inbox','today','scheduled','strategic','waiting','done'].forEach(category => {
+        const items = state.tasks.filter(t => taskCategory(t) === category);
+        items.sort((a,b) => (a.order || 0) - (b.order || 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
+        items.forEach((task, index) => { task.order = index + 1; });
+      });
+    }
+
+    function taskCategory(task) {
+      return task.status === 'done' ? 'done' : (task.category || 'inbox');
+    }
+
+    function showTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.toggle('active', el.id === tabId));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.target === tabId));
+      saveState();
+      if (tabId === 'tab-reports') renderReports();
+      if (tabId === 'tab-chat') renderChat();
+    }
+
+    function bindTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.target)));
+    }
+
+    function goToSection(id) {
+      showTab('tab-todolist');
+      const section = byId(id);
+      if (!section) return;
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      section.classList.add('highlighted');
+      setTimeout(() => section.classList.remove('highlighted'), 1400);
+    }
+
+    function getTasks(category) {
+      return state.tasks
+        .filter(t => taskCategory(t) === category)
+        .sort((a,b) => (a.order || 0) - (b.order || 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
+    }
+
+    function countActive() {
+      return state.tasks.filter(t => t.status === 'active').length;
+    }
+
+    function addTask(text) {
+      const item = normalizeTask({
+        id: uid(),
+        text,
+        category: 'inbox',
+        note: '',
+        status: 'active',
+        createdAt: nowIso(),
+        completedAt: '',
+        order: getTasks('inbox').length + 1
+      });
+      state.tasks.push(item);
+      saveState();
+      return item;
+    }
+
+    function setTaskCategory(id, category) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.status = category === 'done' ? 'done' : 'active';
+      task.category = category === 'done' ? 'done' : category;
+      task.completedAt = category === 'done' ? nowIso() : '';
+      task.order = getTasks(category).length + 1;
+      normalizeOrders();
+      saveState();
+      renderAll();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      state.selectedInboxIds.delete(id);
+      normalizeOrders();
+      saveState();
+      renderAll();
+    }
+
+    function updateTaskNote(id, note) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.note = note;
+      saveState();
+    }
+
+    function taskMeta(task) {
+      const parts = [];
+      const category = taskCategory(task);
+      if (category === 'scheduled' && task.note) parts.push(task.note);
+      else if (task.note) parts.push(task.note);
+      if (task.status === 'done' && task.completedAt) parts.push('Done ' + task.completedAt.slice(0, 10));
+      return parts.join(' • ');
+    }
+
+    function taskCard(task, options = {}) {
+      const checked = options.showCheckbox ? state.selectedInboxIds.has(task.id) : false;
+      const category = taskCategory(task);
+      const isScheduled = category === 'scheduled';
+      const showNoteInput = category !== 'inbox' && category !== 'done';
+      return `
+        <div class="task-item" draggable="${category !== 'inbox'}" data-task-id="${task.id}" data-category="${category}">
+          <div class="task-main">
+            <div style="flex:1 1 auto; min-width:220px;">
+              <div class="task-title">${escapeHtml(task.text)}</div>
+              <div class="meta">${escapeHtml(taskMeta(task) || 'No extra details')}</div>
+              ${showNoteInput ? `<div class="inline-note"><label style="margin:0; min-width:92px;">${isScheduled ? 'Date/Note' : 'Note'}</label><input type="text" value="${escapeHtml(task.note || '')}" data-action="note" data-id="${task.id}" placeholder="${isScheduled ? 'e.g. 2026-04-15 or next Tuesday' : 'Optional note'}" /></div>` : ''}
+            </div>
+            <div class="row tight">
+              ${options.showCheckbox ? `<label class="pill"><input type="checkbox" data-action="toggle-select" data-id="${task.id}" ${checked ? 'checked' : ''}/> Select</label>` : ''}
+              ${category !== 'today' && category !== 'done' ? `<button data-action="move-today" data-id="${task.id}" type="button">T</button>` : ''}
+              ${category !== 'scheduled' && category !== 'done' ? `<button data-action="move-scheduled" data-id="${task.id}" type="button">Sch</button>` : ''}
+              ${category !== 'strategic' && category !== 'done' ? `<button data-action="move-strategic" data-id="${task.id}" type="button">Stra</button>` : ''}
+              ${category !== 'waiting' && category !== 'done' ? `<button data-action="move-waiting" data-id="${task.id}" type="button">Wait</button>` : ''}
+              ${category !== 'done' ? `<button data-action="done" data-id="${task.id}" class="good" type="button">Done</button>` : ''}
+              <button data-action="delete" data-id="${task.id}" class="danger" type="button">Delete</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function attachTaskActions(container) {
+      container.querySelectorAll('[data-action="toggle-select"]').forEach(el => {
+        el.addEventListener('change', e => {
+          const id = e.target.dataset.id;
+          if (e.target.checked) state.selectedInboxIds.add(id);
+          else state.selectedInboxIds.delete(id);
+          updateSelectedCount();
+        });
+      });
+
+      container.querySelectorAll('[data-action="note"]').forEach(el => {
+        el.addEventListener('change', e => updateTaskNote(e.target.dataset.id, e.target.value.trim()));
+      });
+
+      container.querySelectorAll('[data-action]').forEach(el => {
+        const action = el.dataset.action;
+        if (action === 'toggle-select' || action === 'note') return;
+        el.addEventListener('click', () => {
+          const id = el.dataset.id;
+          if (action === 'delete') deleteTask(id);
+          else if (action === 'done') setTaskCategory(id, 'done');
+          else if (action === 'move-today') setTaskCategory(id, 'today');
+          else if (action === 'move-scheduled') setTaskCategory(id, 'scheduled');
+          else if (action === 'move-strategic') setTaskCategory(id, 'strategic');
+          else if (action === 'move-waiting') setTaskCategory(id, 'waiting');
+        });
+      });
+
+      container.querySelectorAll('.task-item[draggable="true"]').forEach(el => {
+        el.addEventListener('dragstart', event => {
+          state.dragTaskId = el.dataset.taskId;
+          el.classList.add('dragging');
+          event.dataTransfer.effectAllowed = 'move';
+          event.dataTransfer.setData('text/plain', state.dragTaskId);
+        });
+        el.addEventListener('dragend', () => {
+          el.classList.remove('dragging');
+          document.querySelectorAll('.drop-before').forEach(node => node.classList.remove('drop-before'));
+        });
+      });
+    }
+
+    function updateSelectedCount() {
+      const count = [...state.selectedInboxIds].filter(id => state.tasks.some(t => t.id === id && taskCategory(t) === 'inbox')).length;
+      byId('selectedInboxCount').textContent = count + ' selected';
+    }
+
+    function renderList(targetId, tasks, options = {}) {
+      const container = byId(targetId);
+      container.innerHTML = '';
+      if (!tasks.length) {
+        container.innerHTML = `<div class="empty">${options.emptyText || 'Nothing here yet.'}</div>`;
+      } else {
+        tasks.forEach(task => {
+          container.insertAdjacentHTML('beforeend', taskCard(task, options));
+        });
+      }
+      attachTaskActions(container);
+    }
+
+    function renderTodo() {
+      const counts = {
+        inbox: getTasks('inbox').length,
+        today: getTasks('today').length,
+        scheduled: getTasks('scheduled').length,
+        strategic: getTasks('strategic').length,
+        waiting: getTasks('waiting').length
+      };
+      byId('countInbox').textContent = counts.inbox;
+      byId('countToday').textContent = counts.today;
+      byId('countScheduled').textContent = counts.scheduled;
+      byId('countStrategic').textContent = counts.strategic;
+      byId('countWaiting').textContent = counts.waiting;
+      byId('dashboardSummaryPill').textContent = countActive() + ' active items';
+
+      renderList('inboxList', getTasks('inbox'), { showCheckbox: true, emptyText: 'Inbox is clear.' });
+      renderList('todayList', getTasks('today'), { emptyText: 'No Today items.' });
+      renderList('scheduledList', getTasks('scheduled'), { emptyText: 'No Scheduled items.' });
+      renderList('strategicList', getTasks('strategic'), { emptyText: 'No Strategic items.' });
+      renderList('waitingList', getTasks('waiting'), { emptyText: 'No Waiting items.' });
+      renderList('doneList', getTasks('done').slice().reverse(), { emptyText: 'No completed items yet.' });
+      updateSelectedCount();
+      bindDropzones();
+    }
+
+    function moveSelectedInbox(category) {
+      const ids = [...state.selectedInboxIds];
+      if (!ids.length) {
+        setStatus('captureStatus', 'Select at least one inbox item first.');
+        return;
+      }
+      ids.forEach(id => {
+        const task = state.tasks.find(t => t.id === id && taskCategory(t) === 'inbox');
+        if (task) {
+          task.category = category;
+          task.status = category === 'done' ? 'done' : 'active';
+          task.order = getTasks(category).length + 1;
+        }
+      });
+      state.selectedInboxIds.clear();
+      normalizeOrders();
+      saveState();
+      renderAll();
+      setStatus('captureStatus', 'Moved selected inbox items to ' + category + '.');
+    }
+
+    function cleanAndAdd() {
+      const raw = byId('captureText').value;
+      const lines = raw.split(/\n+/).map(cleanActionText).filter(Boolean);
+      if (!lines.length) {
+        setStatus('captureStatus', 'Enter one or more raw actions first.');
+        return;
+      }
+      lines.forEach(addTask);
+      byId('captureText').value = '';
+      renderAll();
+      setStatus('captureStatus', lines.length + ' cleaned item(s) added to Inbox.');
+    }
+
+    function bindDashboardButtons() {
+      document.querySelectorAll('[data-go-target], .stat-card[data-scroll-target]').forEach(el => {
+        el.addEventListener('click', event => {
+          const target = el.dataset.goTarget || el.dataset.scrollTarget;
+          if (event.target.closest('button') && event.target.dataset.goTarget) {
+            goToSection(event.target.dataset.goTarget);
+            return;
+          }
+          if (!event.target.closest('button')) goToSection(target);
+        });
+      });
+    }
+
+    function bindDropzones() {
+      document.querySelectorAll('.bucket-dropzone').forEach(zone => {
+        zone.addEventListener('dragover', event => {
+          event.preventDefault();
+          const after = getDragAfterElement(zone, event.clientY);
+          document.querySelectorAll('.drop-before').forEach(node => node.classList.remove('drop-before'));
+          if (after) after.classList.add('drop-before');
+        });
+        zone.addEventListener('dragleave', () => {
+          zone.querySelectorAll('.drop-before').forEach(node => node.classList.remove('drop-before'));
+        });
+        zone.addEventListener('drop', event => {
+          event.preventDefault();
+          const taskId = state.dragTaskId || event.dataTransfer.getData('text/plain');
+          if (!taskId) return;
+          const targetCategory = zone.dataset.category;
+          reorderTaskIntoZone(taskId, targetCategory, getDragAfterElement(zone, event.clientY));
+          document.querySelectorAll('.drop-before').forEach(node => node.classList.remove('drop-before'));
+        });
+      });
+    }
+
+    function getDragAfterElement(container, y) {
+      const draggableElements = [...container.querySelectorAll('.task-item[draggable="true"]:not(.dragging)')];
+      return draggableElements.reduce((closest, child) => {
+        const box = child.getBoundingClientRect();
+        const offset = y - box.top - box.height / 2;
+        if (offset < 0 && offset > closest.offset) {
+          return { offset, element: child };
+        }
+        return closest;
+      }, { offset: Number.NEGATIVE_INFINITY, element: null }).element;
+    }
+
+    function reorderTaskIntoZone(taskId, targetCategory, beforeEl) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.category = targetCategory === 'done' ? 'done' : targetCategory;
+      task.status = targetCategory === 'done' ? 'done' : 'active';
+      if (targetCategory === 'done' && !task.completedAt) task.completedAt = nowIso();
+      if (targetCategory !== 'done') task.completedAt = '';
+
+      const categoryTasks = getTasks(targetCategory).filter(t => t.id !== taskId);
+      const beforeId = beforeEl ? beforeEl.dataset.taskId : null;
+      const beforeIndex = beforeId ? categoryTasks.findIndex(t => t.id === beforeId) : -1;
+      if (beforeIndex >= 0) categoryTasks.splice(beforeIndex, 0, task);
+      else categoryTasks.push(task);
+      categoryTasks.forEach((item, index) => { item.order = index + 1; });
+      normalizeOrders();
+      saveState();
+      renderAll();
+    }
+
+    function getWeekKey(date) {
+      const d = new Date(date);
+      if (isNaN(d)) return 'Unknown';
+      d.setUTCHours(0,0,0,0);
+      d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return d.getUTCFullYear() + '-W' + String(weekNo).padStart(2, '0');
+    }
+
+    function renderWeeklyCanvas(entries) {
+      const canvas = byId('weeklyDoneCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const margin = { top:24, right:20, bottom:52, left:40 };
+      const innerW = canvas.width - margin.left - margin.right;
+      const innerH = canvas.height - margin.top - margin.bottom;
+      ctx.strokeStyle = '#d8dce6';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(margin.left, margin.top);
+      ctx.lineTo(margin.left, margin.top + innerH);
+      ctx.lineTo(margin.left + innerW, margin.top + innerH);
+      ctx.stroke();
+      if (!entries.length) {
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '16px sans-serif';
+        ctx.fillText('No completed items to chart yet.', margin.left + 12, margin.top + 28);
+        return;
+      }
+      const maxValue = Math.max(...entries.map(([,v]) => v), 1);
+      const barWidth = Math.max(24, Math.floor(innerW / (entries.length * 1.6)));
+      const gap = entries.length > 1 ? Math.floor((innerW - (barWidth * entries.length)) / (entries.length - 1)) : 0;
+      entries.forEach(([week, value], index) => {
+        const x = margin.left + index * (barWidth + gap);
+        const h = Math.round((value / maxValue) * (innerH - 18));
+        const y = margin.top + innerH - h;
+        ctx.fillStyle = '#8b5cf6';
+        ctx.fillRect(x, y, barWidth, h);
+        ctx.fillStyle = '#1f2430';
+        ctx.font = '12px sans-serif';
+        ctx.fillText(String(value), x + 4, y - 6);
+        ctx.save();
+        ctx.translate(x + 6, margin.top + innerH + 16);
+        ctx.rotate(-0.35);
+        ctx.fillStyle = '#6b7280';
+        ctx.fillText(week, 0, 0);
+        ctx.restore();
+      });
+    }
+
+    function renderReports() {
+      const done = getTasks('done').filter(t => t.completedAt);
+      const totals = {};
+      done.forEach(task => {
+        const key = getWeekKey(task.completedAt);
+        totals[key] = (totals[key] || 0) + 1;
+      });
+      const entries = Object.entries(totals).sort((a,b) => a[0].localeCompare(b[0])).slice(-10);
+      renderWeeklyCanvas(entries);
+      const list = byId('weeklyTotalsList');
+      list.innerHTML = '';
+      if (!entries.length) {
+        list.innerHTML = '<div class="empty">No completed items yet.</div>';
+      } else {
+        entries.slice().reverse().forEach(([week, total]) => {
+          const div = document.createElement('div');
+          div.className = 'task-item';
+          div.innerHTML = `<div class="task-main"><div><div class="task-title">${escapeHtml(week)}</div><div class="meta">${total} completed</div></div><span class="pill">week</span></div>`;
+          list.appendChild(div);
+        });
+      }
+    }
+
+    function renderChat() {
+      const windowEl = byId('chatWindow');
+      windowEl.innerHTML = '';
+      state.chatMessages.forEach(msg => {
+        const div = document.createElement('div');
+        div.className = 'bubble ' + msg.role;
+        div.textContent = msg.content;
+        windowEl.appendChild(div);
+      });
+      windowEl.scrollTop = windowEl.scrollHeight;
+      byId('chatModelBadge').textContent = 'model: ' + settings().ollamaModel;
+
+      const prompts = [
+        'What are the 3 most important tasks in Today?',
+        'Summarize my Scheduled work for this week.',
+        'Which Waiting items should I follow up on?',
+        'Help me convert Inbox items into clean actions.',
+        'What can I defer to Strategic instead of Today?'
+      ];
+      const promptWrap = byId('promptSuggestions');
+      promptWrap.innerHTML = '';
+      prompts.forEach(text => {
+        const div = document.createElement('div');
+        div.className = 'task-item';
+        div.innerHTML = `<div class="task-main"><div><div class="task-title">${escapeHtml(text)}</div></div><button type="button">Use</button></div>`;
+        promptWrap.appendChild(div);
+        div.querySelector('button').addEventListener('click', () => {
+          byId('chatInput').value = text;
+          setStatus('chatStatus', 'Prompt inserted.');
+        });
+      });
+    }
+
+    function insertTaskContext() {
+      const summary = [
+        'Inbox: ' + (getTasks('inbox').map(t => t.text).slice(0, 5).join('; ') || 'none'),
+        'Today: ' + (getTasks('today').map(t => t.text).slice(0, 5).join('; ') || 'none'),
+        'Scheduled: ' + (getTasks('scheduled').map(t => t.text + (t.note ? ' (' + t.note + ')' : '')).slice(0, 5).join('; ') || 'none'),
+        'Strategic: ' + (getTasks('strategic').map(t => t.text).slice(0, 5).join('; ') || 'none'),
+        'Waiting: ' + (getTasks('waiting').map(t => t.text).slice(0, 5).join('; ') || 'none')
+      ].join('\n');
+      const input = byId('chatInput');
+      input.value = (input.value ? input.value + '\n\n' : '') + summary;
+      setStatus('chatStatus', 'Task context inserted into message box.');
+    }
+
+    async function testOllamaConnection() {
+      const s = settings();
+      setStatus('ollamaStatus', 'Testing connection...');
+      try {
+        const res = await fetch(s.ollamaUrl + '/api/tags', { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const models = Array.isArray(data.models) ? data.models.length : 0;
+        setStatus('ollamaStatus', 'Connected. ' + models + ' model(s) reported by Ollama.');
+      } catch (err) {
+        setStatus('ollamaStatus', 'Connection failed: ' + err.message);
+      }
+    }
+
+    async function sendChat() {
+      const input = byId('chatInput');
+      const content = input.value.trim();
+      if (!content) { setStatus('chatStatus', 'Enter a message first.'); return; }
+      const s = settings();
+      state.chatMessages.push({ role: 'user', content });
+      input.value = '';
+      renderChat();
+      setStatus('chatStatus', 'Sending to Ollama...');
+      try {
+        const res = await fetch(s.ollamaUrl + '/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: s.ollamaModel, prompt: content, stream: false })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const reply = data.response || 'No response returned.';
+        state.chatMessages.push({ role: 'assistant', content: reply });
+        saveState();
+        renderChat();
+        setStatus('chatStatus', 'Reply received.');
+      } catch (err) {
+        state.chatMessages.push({ role: 'assistant', content: 'Chat failed: ' + err.message });
+        saveState();
+        renderChat();
+        setStatus('chatStatus', 'Request failed. Check Ollama URL/model in Settings.');
+      }
+    }
+
+    function clearChat() {
+      state.chatMessages = [{ role: 'system', content: 'Chat cleared.' }];
+      saveState();
+      renderChat();
+      setStatus('chatStatus', 'Chat history cleared.');
+    }
+
+    function exportData(asBackup) {
+      const payload = { exportedAt: nowIso(), settings: settings(), tasks: state.tasks, chatMessages: state.chatMessages };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = asBackup ? 'rishi-todolist-backup-' + todayDate() + '.json' : 'rishi-todolist-' + todayDate() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus('dataStatus', 'Exported ' + a.download + '.');
+    }
+
+    function collectImportedTasks(parsed) {
+      if (Array.isArray(parsed)) return parsed;
+      if (!parsed || typeof parsed !== 'object') return [];
+      if (Array.isArray(parsed.tasks)) return parsed.tasks;
+      if (Array.isArray(parsed.items)) return parsed.items;
+      if (parsed.state && typeof parsed.state === 'object') {
+        if (Array.isArray(parsed.state.tasks)) return parsed.state.tasks;
+        if (Array.isArray(parsed.state.items)) return parsed.state.items;
+      }
+
+      const bucketMap = {
+        inbox: 'inbox',
+        today: 'today',
+        t: 'today',
+        scheduled: 'scheduled',
+        sch: 'scheduled',
+        strategic: 'strategic',
+        stra: 'strategic',
+        waiting: 'waiting',
+        wait: 'waiting',
+        done: 'done',
+        completed: 'done',
+        cleaned: 'inbox',
+        cleanedActions: 'inbox',
+        cleaned_actions: 'inbox'
+      };
+
+      const found = [];
+      const sources = [parsed, parsed.state && typeof parsed.state === 'object' ? parsed.state : null].filter(Boolean);
+      sources.forEach(source => {
+        Object.entries(bucketMap).forEach(([key, category]) => {
+          if (!Array.isArray(source[key])) return;
+          source[key].forEach((item, index) => {
+            if (item && typeof item === 'object' && !Array.isArray(item)) {
+              found.push({ ...item, category: item.category || category, status: item.status || (category === 'done' ? 'done' : 'active'), order: item.order ?? (index + 1) });
+            } else if (typeof item === 'string') {
+              found.push({ text: item, category, status: category === 'done' ? 'done' : 'active', order: index + 1 });
+            }
+          });
+        });
+      });
+
+      return found;
+    }
+
+    function importData(file) {
+      if (!file) { setStatus('dataStatus', 'Choose a JSON file first.'); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const taskSource = collectImportedTasks(parsed);
+          state.tasks = taskSource.map(normalizeTask).filter(task => task.text);
+          const importedChat = Array.isArray(parsed.chatMessages) ? parsed.chatMessages
+            : (parsed.state && Array.isArray(parsed.state.chat) ? parsed.state.chat : []);
+          state.chatMessages = importedChat.length ? importedChat : [{ role:'system', content:'Chat imported.' }];
+          const importedSettings = parsed.settings && typeof parsed.settings === 'object'
+            ? parsed.settings
+            : (parsed.state && parsed.state.settings && typeof parsed.state.settings === 'object' ? parsed.state.settings : null);
+          if (importedSettings) {
+            if (importedSettings.ollamaUrl) byId('ollamaUrl').value = importedSettings.ollamaUrl;
+            if (importedSettings.ollamaModel) byId('ollamaModel').value = importedSettings.ollamaModel;
+            if (importedSettings.model) byId('ollamaModel').value = importedSettings.model;
+          }
+          state.selectedInboxIds.clear();
+          normalizeOrders();
+          saveState();
+          renderAll();
+          byId('loadFileInput').value = '';
+          setStatus('dataStatus', 'Imported ' + file.name + ' with ' + state.tasks.length + ' tasks.');
+        } catch (err) {
+          byId('loadFileInput').value = '';
+          setStatus('dataStatus', 'Import failed: ' + err.message);
+        }
+      };
+      reader.onerror = () => {
+        byId('loadFileInput').value = '';
+        setStatus('dataStatus', 'Import failed: could not read file.');
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      renderTodo();
+      renderReports();
+      renderChat();
+    }
+
+    function wireButtons() {
+      byId('quickSaveBtn').addEventListener('click', () => { saveState(); setStatus('captureStatus', 'Snapshot saved locally.'); });
+      byId('resetDemoBtn').addEventListener('click', () => {
+        state.tasks = defaultSampleData();
+        state.chatMessages = [{ role: 'system', content: 'Sample data loaded.' }];
+        state.selectedInboxIds.clear();
+        normalizeOrders();
+        saveState();
+        renderAll();
+        setStatus('captureStatus', 'Sample data loaded.');
+      });
+      byId('cleanAndAddBtn').addEventListener('click', cleanAndAdd);
+      byId('clearCaptureBtn').addEventListener('click', () => { byId('captureText').value = ''; setStatus('captureStatus', 'Raw entry cleared.'); });
+      byId('moveSelectedTodayBtn').addEventListener('click', () => moveSelectedInbox('today'));
+      byId('moveSelectedScheduledBtn').addEventListener('click', () => moveSelectedInbox('scheduled'));
+      byId('moveSelectedStrategicBtn').addEventListener('click', () => moveSelectedInbox('strategic'));
+      byId('moveSelectedWaitingBtn').addEventListener('click', () => moveSelectedInbox('waiting'));
+      byId('selectAllInboxBtn').addEventListener('click', () => {
+        const inboxIds = getTasks('inbox').map(t => t.id);
+        const allSelected = inboxIds.length && inboxIds.every(id => state.selectedInboxIds.has(id));
+        state.selectedInboxIds = allSelected ? new Set() : new Set(inboxIds);
+        renderTodo();
+      });
+      byId('deleteSelectedInboxBtn').addEventListener('click', () => {
+        const ids = new Set(state.selectedInboxIds);
+        if (!ids.size) { setStatus('captureStatus', 'Select inbox items before deleting.'); return; }
+        state.tasks = state.tasks.filter(t => !(ids.has(t.id) && taskCategory(t) === 'inbox'));
+        state.selectedInboxIds.clear();
+        normalizeOrders();
+        saveState();
+        renderAll();
+        setStatus('captureStatus', 'Selected inbox items deleted.');
+      });
+      byId('refreshTodoBtn').addEventListener('click', renderTodo);
+      byId('refreshReportsBtn').addEventListener('click', renderReports);
+      byId('insertContextBtn').addEventListener('click', insertTaskContext);
+      byId('sendChatBtn').addEventListener('click', sendChat);
+      byId('clearChatBtn').addEventListener('click', clearChat);
+      byId('chatInput').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') sendChat(); });
+      byId('testOllamaBtn').addEventListener('click', testOllamaConnection);
+      byId('saveSettingsBtn').addEventListener('click', () => { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings())); renderChat(); setStatus('ollamaStatus', 'Settings saved.'); });
+      byId('loadDataBtn').addEventListener('click', () => {
+        const file = byId('loadFileInput').files[0];
+        importData(file);
+      });
+      byId('saveDataBtn').addEventListener('click', () => exportData(false));
+      byId('saveBackupBtn').addEventListener('click', () => exportData(true));
+      byId('loadFileInput').addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) {
+          setStatus('dataStatus', 'File selected: ' + e.target.files[0].name + '. Click Load Data.');
+        }
+      });
+    }
+
+    function init() {
+      loadState();
+      bindTabs();
+      wireButtons();
+      bindDashboardButtons();
+      renderAll();
+      showTab(state.activeTab || 'tab-todolist');
+    }
+
+    init();
+  </script>
+</body>
+</html>

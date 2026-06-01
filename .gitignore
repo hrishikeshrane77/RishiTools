@@ -1,0 +1,46 @@
+﻿# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual envs
+venv/
+env/
+.venv/
+
+# Run artifacts (regenerated each run)
+**/logs/
+**/digests/
+**/recommendations/
+
+# Caches
+**/action_cache.json
+**/processed_ids.json
+**/sent_index_cache.json
+**/team_action_cache.json
+**/__pycache__/
+
+# Generated outputs
+*.xlsx
+**/run_*.xlsx
+**/triage_*.log
+**/file_to_archive_*.log
+**/unmapped_log.csv
+**/triage_log.csv
+**/attachments_manifest.csv
+
+# Local secrets / context (uncomment if these contain confidential info)
+# **/CONTEXT.md
+# **/*.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Attachments folder
+**/Attachments/

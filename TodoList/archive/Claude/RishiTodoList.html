@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rishi TodoList</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: #e0ddd6;
+  --text: #1a1916;
+  --muted: #8a8880;
+  --accent: #2d5a27;
+  --accent2: #c8a84b;
+  --danger: #c0392b;
+  --done-color: #2d5a27;
+  --today: #1a3a5c;
+  --scheduled: #5a3a1a;
+  --strategic: #3a1a5a;
+  --waiting: #5a1a1a;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  --radius: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+button{font-family:var(--sans);cursor:pointer;border:none;background:none;}
+input,textarea{font-family:var(--sans);}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:52px 1fr;min-height:100vh;}
+.sidebar{background:var(--text);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:8px;position:sticky;top:0;height:100vh;}
+.sidebar-btn{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:#aaa;transition:.15s;font-size:17px;position:relative;}
+.sidebar-btn:hover,.sidebar-btn.active{background:rgba(255,255,255,0.12);color:#fff;}
+.sidebar-btn.active::before{content:'';position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--accent2);border-radius:0 3px 3px 0;}
+.sidebar-divider{width:28px;height:1px;background:rgba(255,255,255,0.1);margin:4px 0;}
+.brand-dot{width:32px;height:32px;border-radius:50%;background:var(--accent2);display:grid;place-items:center;color:var(--text);font-weight:700;font-size:14px;margin-bottom:8px;}
+
+.main{overflow:auto;}
+.view{display:none;padding:24px;}
+.view.active{display:block;}
+
+/* Status bar */
+.statusbar{display:flex;align-items:center;gap:20px;padding:10px 0 18px;border-bottom:1px solid var(--border);margin-bottom:20px;flex-wrap:wrap;}
+.statusbar h1{font-size:18px;font-weight:600;font-family:var(--mono);letter-spacing:-0.5px;margin-right:8px;}
+.stat-pill{font-family:var(--mono);font-size:12px;color:var(--muted);padding:3px 8px;border-radius:20px;border:1px solid var(--border);cursor:pointer;transition:.15s;}
+.stat-pill:hover{border-color:var(--accent);color:var(--accent);}
+.stat-pill span{font-weight:600;color:var(--text);}
+
+/* Capture */
+.capture-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px;}
+.capture-row{display:flex;gap:10px;align-items:flex-start;}
+.capture-row textarea{flex:1;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font-size:13px;resize:none;height:80px;background:var(--surface2);color:var(--text);outline:none;transition:.15s;}
+.capture-row textarea:focus{border-color:var(--accent);background:#fff;}
+.capture-actions{display:flex;flex-direction:column;gap:6px;}
+.btn{padding:8px 14px;border-radius:6px;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:.15s;white-space:nowrap;}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn.primary:hover{background:#235020;}
+.btn.danger{color:var(--danger);border-color:transparent;}
+.btn.danger:hover{background:#fff0ee;border-color:var(--danger);}
+.btn.sm{padding:5px 10px;font-size:12px;}
+.btn.icon-btn{padding:6px 8px;font-size:16px;line-height:1;}
+.capture-hint{font-size:12px;color:var(--muted);margin-top:8px;}
+
+/* Bulk action bar */
+.bulk-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;flex-wrap:wrap;}
+.bulk-bar .label{font-size:12px;font-weight:600;color:var(--muted);font-family:var(--mono);margin-right:4px;}
+.bulk-bar .sep{width:1px;height:20px;background:var(--border);}
+.move-btn{padding:5px 11px;border-radius:5px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:.15s;}
+.move-btn:hover{color:#fff;}
+.move-btn[data-cat="today"]:hover{background:var(--today);border-color:var(--today);}
+.move-btn[data-cat="scheduled"]:hover{background:var(--scheduled);border-color:var(--scheduled);}
+.move-btn[data-cat="strategic"]:hover{background:var(--strategic);border-color:var(--strategic);}
+.move-btn[data-cat="waiting"]:hover{background:var(--waiting);border-color:var(--waiting);}
+.move-btn[data-cat="done"]:hover{background:var(--done-color);border-color:var(--done-color);}
+.sel-count{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:auto;}
+
+/* Task list */
+.bucket{margin-bottom:24px;}
+.bucket-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.bucket-label{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:4px;color:#fff;}
+.bucket-label.inbox{background:#555;}
+.bucket-label.today{background:var(--today);}
+.bucket-label.scheduled{background:var(--scheduled);}
+.bucket-label.strategic{background:var(--strategic);}
+.bucket-label.waiting{background:var(--waiting);}
+.bucket-label.done{background:var(--done-color);}
+.bucket-count{font-family:var(--mono);font-size:12px;color:var(--muted);}
+.bucket-toggle{font-size:12px;color:var(--muted);margin-left:auto;padding:2px 6px;border-radius:4px;border:1px solid transparent;}
+.bucket-toggle:hover{border-color:var(--border);background:var(--surface);}
+
+.task-list{display:flex;flex-direction:column;gap:4px;}
+.task-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:flex-start;gap:0;transition:.15s;position:relative;}
+.task-item:hover{border-color:#ccc;box-shadow:var(--shadow);}
+.task-item.selected{border-color:var(--accent);background:#f0f6ef;}
+
+.task-num{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:32px;padding:11px 0 11px 12px;user-select:none;}
+.task-check{padding:10px 8px 10px 4px;display:flex;align-items:center;}
+.task-check input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent);cursor:pointer;}
+.task-body{flex:1;padding:9px 8px 9px 0;min-width:0;}
+.task-title-wrap{display:flex;align-items:center;gap:6px;}
+.task-title{font-size:13px;font-weight:500;word-break:break-word;}
+.task-title-input{font-size:13px;font-weight:500;border:1px solid var(--accent);border-radius:4px;padding:2px 6px;width:100%;outline:none;background:#fff;color:var(--text);}
+.task-note{font-size:12px;color:var(--muted);margin-top:2px;}
+.task-note-input{font-size:12px;border:1px dashed var(--border);border-radius:4px;padding:2px 6px;width:100%;max-width:260px;outline:none;background:var(--surface2);color:var(--muted);margin-top:3px;}
+.task-note-input:focus{border-color:var(--accent2);background:#fff;}
+.note-toggle{font-size:11px;color:var(--muted);padding:2px 6px;border-radius:4px;border:1px dashed var(--border);background:transparent;cursor:pointer;margin-top:2px;display:block;}
+.note-toggle:hover{border-color:var(--accent2);color:var(--accent);}
+.task-actions{display:flex;align-items:center;gap:2px;padding:8px 8px 8px 0;opacity:0;transition:.15s;}
+.task-item:hover .task-actions{opacity:1;}
+.task-actions .icon-btn{padding:5px 6px;font-size:14px;border-radius:5px;color:var(--muted);}
+.task-actions .icon-btn:hover{background:var(--surface2);color:var(--text);}
+.task-actions .icon-btn.del:hover{background:#fff0ee;color:var(--danger);}
+.task-actions .icon-btn.done-btn:hover{background:#f0f6ef;color:var(--done-color);}
+.task-drag-handle{padding:10px 4px 10px 6px;color:#ccc;cursor:grab;font-size:14px;user-select:none;}
+.task-drag-handle:active{cursor:grabbing;}
+.task-item.done-item .task-title{text-decoration:line-through;color:var(--muted);}
+.empty-state{font-size:12px;color:var(--muted);padding:12px 14px;font-style:italic;}
+
+/* Order buttons */
+.order-btns{display:flex;flex-direction:column;gap:1px;padding:8px 2px;}
+.order-btn{padding:2px 4px;font-size:10px;color:#ccc;border-radius:3px;line-height:1;}
+.order-btn:hover{color:var(--text);background:var(--surface2);}
+
+/* Kanban layout */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+@media(max-width:1100px){.kanban{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:700px){.kanban{grid-template-columns:1fr;}}
+.kanban .bucket{margin-bottom:0;}
+
+/* Sidebar views */
+.settings-view,.chat-view,.reports-view{max-width:700px;}
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px;}
+.section-card h3{font-size:13px;font-weight:600;font-family:var(--mono);letter-spacing:.5px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;}
+.field input{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface2);color:var(--text);outline:none;}
+.field input:focus{border-color:var(--accent);background:#fff;}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.status-msg{font-size:12px;color:var(--muted);margin-top:8px;min-height:16px;}
+
+/* Chat */
+.chat-window{min-height:260px;max-height:380px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--surface2);display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.bubble{max-width:90%;padding:9px 12px;border-radius:10px;font-size:13px;white-space:pre-wrap;line-height:1.5;}
+.bubble.system{background:#eee;color:var(--muted);align-self:flex-start;font-style:italic;}
+.bubble.user{background:var(--today);color:#fff;align-self:flex-end;}
+.bubble.assistant{background:var(--surface);border:1px solid var(--border);align-self:flex-start;}
+.chat-input-row{display:flex;gap:8px;align-items:flex-end;}
+.chat-input-row textarea{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;resize:none;height:70px;background:var(--surface2);color:var(--text);outline:none;}
+.chat-input-row textarea:focus{border-color:var(--accent);background:#fff;}
+
+/* Reports */
+canvas{width:100%;border:1px solid var(--border);border-radius:8px;background:#fff;}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Drag */
+.task-item.dragging{opacity:.4;}
+.task-item.drag-over{border-top:2px solid var(--accent);}
+
+/* Done collapsed */
+.done-summary{font-family:var(--mono);font-size:12px;color:var(--muted);padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;}
+.done-summary:hover{color:var(--text);}
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="brand-dot">R</div>
+    <button class="sidebar-btn active" data-view="view-todo" title="Tasks">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    </button>
+    <div class="sidebar-divider"></div>
+    <button class="sidebar-btn" data-view="view-reports" title="Reports">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    </button>
+    <button class="sidebar-btn" data-view="view-chat" title="Chat">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <button class="sidebar-btn" data-view="view-settings" title="Settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </nav>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- TODO VIEW -->
+    <div id="view-todo" class="view active">
+      <!-- Status bar -->
+      <div class="statusbar">
+        <h1>Tasks</h1>
+        <div id="statPills"></div>
+      </div>
+
+      <!-- Capture -->
+      <div class="capture-box">
+        <div class="capture-row">
+          <textarea id="captureText" placeholder="Paste tasks — one per line, numbered lists auto-detected&#10;1. email john report&#10;2. book dentist&#10;call finance"></textarea>
+          <div class="capture-actions">
+            <button class="btn primary" id="cleanAddBtn">Clean &amp; Add</button>
+            <button class="btn" id="clearCaptureBtn">Clear</button>
+          </div>
+        </div>
+        <div class="capture-hint" id="captureHint">Tip: numbered lists, bullet points, and plain lines all work.</div>
+      </div>
+
+      <!-- Bulk action bar -->
+      <div class="bulk-bar">
+        <span class="label">Move to →</span>
+        <button class="move-btn" data-cat="today">Today</button>
+        <button class="move-btn" data-cat="scheduled">Scheduled</button>
+        <button class="move-btn" data-cat="strategic">Strategic</button>
+        <button class="move-btn" data-cat="waiting">Waiting</button>
+        <div class="sep"></div>
+        <button class="move-btn" data-cat="done">✓ Done</button>
+        <button class="btn sm danger" id="deleteSelectedBtn">Delete</button>
+        <button class="btn sm" id="selectAllInboxBtn">Select All Inbox</button>
+        <button class="btn sm" id="deselectAllBtn">Deselect</button>
+        <span class="sel-count" id="selCount">0 selected</span>
+      </div>
+
+      <!-- Inbox -->
+      <div class="bucket" id="bucket-inbox">
+        <div class="bucket-header">
+          <span class="bucket-label inbox">Inbox</span>
+          <span class="bucket-count" id="count-inbox">0</span>
+        </div>
+        <div class="task-list" id="list-inbox"></div>
+      </div>
+
+      <!-- Kanban: Today / Scheduled / Strategic / Waiting -->
+      <div class="kanban">
+        <div class="bucket" id="bucket-today">
+          <div class="bucket-header">
+            <span class="bucket-label today">Today</span>
+            <span class="bucket-count" id="count-today">0</span>
+          </div>
+          <div class="task-list" id="list-today" data-cat="today"></div>
+        </div>
+        <div class="bucket" id="bucket-scheduled">
+          <div class="bucket-header">
+            <span class="bucket-label scheduled">Scheduled</span>
+            <span class="bucket-count" id="count-scheduled">0</span>
+          </div>
+          <div class="task-list" id="list-scheduled" data-cat="scheduled"></div>
+        </div>
+        <div class="bucket" id="bucket-strategic">
+          <div class="bucket-header">
+            <span class="bucket-label strategic">Strategic</span>
+            <span class="bucket-count" id="count-strategic">0</span>
+          </div>
+          <div class="task-list" id="list-strategic" data-cat="strategic"></div>
+        </div>
+        <div class="bucket" id="bucket-waiting">
+          <div class="bucket-header">
+            <span class="bucket-label waiting">Waiting</span>
+            <span class="bucket-count" id="count-waiting">0</span>
+          </div>
+          <div class="task-list" id="list-waiting" data-cat="waiting"></div>
+        </div>
+      </div>
+
+      <!-- Done -->
+      <div class="bucket" id="bucket-done">
+        <div class="bucket-header">
+          <span class="bucket-label done">Done</span>
+          <span class="bucket-count" id="count-done">0</span>
+          <button class="bucket-toggle" id="toggleDoneBtn">show</button>
+        </div>
+        <div id="done-area" style="display:none;">
+          <div class="task-list" id="list-done" data-cat="done"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS VIEW -->
+    <div id="view-reports" class="view">
+      <div class="statusbar"><h1>Reports</h1></div>
+      <div class="section-card">
+        <h3>Done by Week</h3>
+        <canvas id="reportCanvas" width="620" height="280"></canvas>
+      </div>
+      <div class="section-card">
+        <h3>Weekly Totals</h3>
+        <div id="weeklyList" class="task-list"></div>
+      </div>
+    </div>
+
+    <!-- CHAT VIEW -->
+    <div id="view-chat" class="view">
+      <div class="statusbar"><h1>Chat</h1><span id="chatModelBadge" style="font-family:var(--mono);font-size:12px;color:var(--muted);"></span></div>
+      <div class="section-card chat-view">
+        <div id="chatWindow" class="chat-window"></div>
+        <div class="chat-input-row">
+          <textarea id="chatInput" placeholder="Ask about your tasks… (Ctrl+Enter to send)"></textarea>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button class="btn primary" id="sendChatBtn">Send</button>
+            <button class="btn" id="insertCtxBtn">+ Context</button>
+            <button class="btn" id="clearChatBtn">Clear</button>
+          </div>
+        </div>
+        <div class="status-msg" id="chatStatus"></div>
+      </div>
+      <div class="section-card chat-view">
+        <h3>Prompt Suggestions</h3>
+        <div id="promptSuggestions" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div id="view-settings" class="view">
+      <div class="statusbar"><h1>Settings</h1></div>
+      <div class="section-card settings-view">
+        <h3>Ollama Connection</h3>
+        <div class="field"><label>Base URL</label><input id="ollamaUrl" value="http://localhost:8080"/></div>
+        <div class="field"><label>Model</label><input id="ollamaModel" value="llama3.2"/></div>
+        <div class="row-btns">
+          <button class="btn" id="testOllamaBtn">Test Connection</button>
+          <button class="btn primary" id="saveSettingsBtn">Save</button>
+        </div>
+        <div class="status-msg" id="ollamaStatus"></div>
+      </div>
+      <div class="section-card settings-view">
+        <h3>Data</h3>
+        <div class="row-btns">
+          <label class="btn" style="cursor:pointer;">Import JSON <input type="file" id="loadFileInput" accept="application/json" style="display:none;"/></label>
+          <button class="btn primary" id="saveDataBtn">Export JSON</button>
+          <button class="btn" id="saveBackupBtn">Backup</button>
+          <button class="btn" id="loadSampleBtn">Load Sample</button>
+        </div>
+        <div class="status-msg" id="dataStatus"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'rishi-todo-v6';
+const SETT_KEY  = 'rishi-settings-v6';
+
+const state = {
+  tasks: [],
+  chatMessages: [],
+  selected: new Set(),
+  dragId: null,
+  doneOpen: false
+};
+
+/* ── utils ── */
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36);
+const nowIso = () => new Date().toISOString();
+const todayStr = () => new Date().toISOString().slice(0,10);
+
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function settings() {
+  return { ollamaUrl: $('ollamaUrl').value.trim() || 'http://localhost:8080', ollamaModel: $('ollamaModel').value.trim() || 'llama3.2' };
+}
+
+/* ── clean text ── */
+function cleanText(raw) {
+  let t = String(raw||'').trim().replace(/\s+/g,' ');
+  if (!t) return '';
+  // strip numbering/bullets
+  t = t.replace(/^[\d]+[\.\)]\s*/,'').replace(/^[\-\*•]\s*/,'');
+  t = t.trim();
+  if (!t) return '';
+  const lower = t.toLowerCase();
+  const verbs = [
+    ['email ','Email '],['call ','Call '],['review ','Review '],['send ','Send '],
+    ['book ','Book '],['schedule ','Schedule '],['draft ','Draft '],
+    ['follow up ','Follow up '],['buy ','Buy '],['pay ','Pay '],
+    ['finish ','Finish '],['update ','Update '],['check ','Check '],
+    ['prepare ','Prepare '],['write ','Write '],['create ','Create '],
+    ['meet ','Meet '],['confirm ','Confirm '],['submit ','Submit '],
+    ['share ','Share '],['fix ','Fix '],['discuss ','Discuss ']
+  ];
+  for (const [p,r] of verbs) {
+    if (lower.startsWith(p)) return r + t.slice(p.length).trim();
+  }
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+function parseLines(raw) {
+  // split by newlines, handle numbered lists, bullets, plain lines
+  return raw.split(/\n+/)
+    .map(l => cleanText(l))
+    .filter(Boolean);
+}
+
+/* ── data ── */
+function norm(t) {
+  return {
+    id: t.id || uid(),
+    text: String(t.text||'').trim(),
+    category: t.category || (t.status==='done' ? 'done' : 'inbox'),
+    note: t.note || t.dueDate || '',
+    status: t.status || (t.category==='done' ? 'done' : 'active'),
+    createdAt: t.createdAt || nowIso(),
+    completedAt: t.completedAt || '',
+    order: isFinite(t.order) ? +t.order : 999
+  };
+}
+
+function cat(t) { return t.status==='done' ? 'done' : (t.category||'inbox'); }
+
+function getTasks(c) {
+  return state.tasks.filter(t => cat(t)===c)
+    .sort((a,b) => (a.order||0)-(b.order||0) || a.createdAt.localeCompare(b.createdAt));
+}
+
+function reorder(category) {
+  getTasks(category).forEach((t,i) => { t.order = i+1; });
+}
+
+function reorderAll() {
+  ['inbox','today','scheduled','strategic','waiting','done'].forEach(reorder);
+}
+
+function save() {
+  localStorage.setItem(STORE_KEY, JSON.stringify({ tasks: state.tasks, chatMessages: state.chatMessages }));
+  localStorage.setItem(SETT_KEY, JSON.stringify(settings()));
+}
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE_KEY)||'{}');
+    state.tasks = Array.isArray(d.tasks) && d.tasks.length ? d.tasks.map(norm) : sampleData();
+    state.chatMessages = Array.isArray(d.chatMessages) && d.chatMessages.length ? d.chatMessages
+      : [{role:'system',content:'Chat ready. Configure Ollama in Settings.'}];
+  } catch { state.tasks = sampleData(); state.chatMessages = [{role:'system',content:'Ready.'}]; }
+  try {
+    const s = JSON.parse(localStorage.getItem(SETT_KEY)||'{}');
+    if (s.ollamaUrl) $('ollamaUrl').value = s.ollamaUrl;
+    if (s.ollamaModel) $('ollamaModel').value = s.ollamaModel;
+  } catch {}
+  reorderAll();
+}
+
+function sampleData() {
+  return [
+    {id:uid(),text:'Review top 3 priorities for today',category:'today',note:'',status:'active',createdAt:nowIso(),completedAt:'',order:1},
+    {id:uid(),text:'Schedule design review with team',category:'scheduled',note:'2026-04-20',status:'active',createdAt:nowIso(),completedAt:'',order:1},
+    {id:uid(),text:'Clarify quarterly strategy draft',category:'strategic',note:'',status:'active',createdAt:nowIso(),completedAt:'',order:1},
+    {id:uid(),text:'Follow up on vendor pricing',category:'waiting',note:'',status:'active',createdAt:nowIso(),completedAt:'',order:1},
+    {id:uid(),text:'Book annual physical',category:'inbox',note:'',status:'active',createdAt:nowIso(),completedAt:'',order:1},
+    {id:uid(),text:'Email finance team re Q2 numbers',category:'inbox',note:'',status:'active',createdAt:nowIso(),completedAt:'',order:2},
+    {id:uid(),text:'Completed sample item',category:'done',note:'',status:'done',createdAt:nowIso(),completedAt:nowIso(),order:1}
+  ];
+}
+
+/* ── mutations ── */
+function addTask(text) {
+  const item = norm({id:uid(),text,category:'inbox',note:'',status:'active',createdAt:nowIso(),completedAt:'',order:getTasks('inbox').length+1});
+  state.tasks.push(item);
+}
+
+function moveTasks(ids, toCategory) {
+  ids.forEach(id => {
+    const t = state.tasks.find(x => x.id===id);
+    if (!t) return;
+    t.category = toCategory==='done' ? 'done' : toCategory;
+    t.status = toCategory==='done' ? 'done' : 'active';
+    t.completedAt = toCategory==='done' ? nowIso() : '';
+    t.order = getTasks(toCategory).length + 1;
+  });
+  reorderAll(); save(); renderAll();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id!==id);
+  state.selected.delete(id);
+  reorderAll(); save(); renderAll();
+}
+
+function markDone(id) { moveTasks([id],'done'); }
+
+function moveOrder(id, dir) {
+  const t = state.tasks.find(x => x.id===id);
+  if (!t) return;
+  const c = cat(t);
+  const list = getTasks(c);
+  const idx = list.findIndex(x => x.id===id);
+  const swapIdx = dir==='up' ? idx-1 : idx+1;
+  if (swapIdx<0 || swapIdx>=list.length) return;
+  const other = list[swapIdx];
+  [t.order, other.order] = [other.order, t.order];
+  save(); renderAll();
+}
+
+function updateNote(id, note) {
+  const t = state.tasks.find(x => x.id===id);
+  if (t) { t.note = note; save(); }
+}
+
+function updateText(id, text) {
+  const t = state.tasks.find(x => x.id===id);
+  if (t && text.trim()) { t.text = text.trim(); save(); renderAll(); }
+}
+
+/* ── render ── */
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderTask(task, num, showCheck) {
+  const c = cat(task);
+  const isDone = c==='done';
+  const isSel = state.selected.has(task.id);
+  const canNote = !isDone && c!=='inbox';
+  const hasNote = !!task.note;
+
+  return `<div class="task-item${isDone?' done-item':''}${isSel?' selected':''}" data-id="${task.id}" draggable="${!isDone}">
+    <span class="task-num">${num}</span>
+    ${showCheck ? `<div class="task-check"><input type="checkbox" data-action="select" data-id="${task.id}" ${isSel?'checked':''}></div>` : ''}
+    ${!isDone ? `<div class="task-drag-handle" title="Drag to reorder">⠿</div>` : ''}
+    <div class="task-body">
+      <div class="task-title-wrap">
+        <span class="task-title" data-action="edit-title" data-id="${task.id}" title="Click to edit">${esc(task.text)}</span>
+      </div>
+      ${canNote ? `<button class="note-toggle" data-action="toggle-note" data-id="${task.id}">${hasNote ? '📝 '+esc(task.note) : '+ note'}</button>` : ''}
+      ${canNote ? `<input class="task-note-input" data-action="note" data-id="${task.id}" value="${esc(task.note)}" placeholder="${c==='scheduled'?'Date / when':'Note (optional)'}" style="display:none;"/>` : ''}
+      ${isDone && task.note ? `<div class="task-note">${esc(task.note)}</div>` : ''}
+      ${isDone && task.completedAt ? `<div class="task-note">Done ${task.completedAt.slice(0,10)}</div>` : ''}
+    </div>
+    <div class="task-actions">
+      <div class="order-btns">
+        <button class="order-btn" data-action="up" data-id="${task.id}" title="Move up">▲</button>
+        <button class="order-btn" data-action="down" data-id="${task.id}" title="Move down">▼</button>
+      </div>
+      ${!isDone ? `<button class="icon-btn done-btn" data-action="done" data-id="${task.id}" title="Mark done">✓</button>` : ''}
+      <button class="icon-btn del" data-action="delete" data-id="${task.id}" title="Delete">✕</button>
+    </div>
+  </div>`;
+}
+
+function renderList(containerId, tasks, showCheck) {
+  const el = $(containerId);
+  if (!tasks.length) { el.innerHTML = `<div class="empty-state">Empty</div>`; return; }
+  el.innerHTML = tasks.map((t,i) => renderTask(t, i+1, showCheck)).join('');
+  attachTaskHandlers(el);
+  attachDrag(el);
+}
+
+function attachTaskHandlers(container) {
+  container.querySelectorAll('[data-action]').forEach(el => {
+    const action = el.dataset.action;
+    if (action==='select') {
+      el.addEventListener('change', e => {
+        const id = e.target.dataset.id;
+        if (e.target.checked) state.selected.add(id); else state.selected.delete(id);
+        renderSelCount(); renderAll();
+      });
+    } else if (action==='toggle-note') {
+      el.addEventListener('click', e => {
+        const noteInput = e.target.closest('.task-body').querySelector('.task-note-input');
+        if (noteInput) {
+          const visible = noteInput.style.display !== 'none';
+          noteInput.style.display = visible ? 'none' : 'block';
+          if (!visible) noteInput.focus();
+        }
+      });
+    } else if (action==='note') {
+      el.addEventListener('change', e => updateNote(e.target.dataset.id, e.target.value));
+    } else if (action==='edit-title') {
+      el.addEventListener('click', e => startInlineEdit(e.target));
+    } else if (action==='delete') {
+      el.addEventListener('click', e => { deleteTask(e.target.dataset.id); toast('Task deleted'); });
+    } else if (action==='done') {
+      el.addEventListener('click', e => { markDone(e.target.dataset.id); toast('Marked done ✓'); });
+    } else if (action==='up') {
+      el.addEventListener('click', e => moveOrder(e.target.dataset.id,'up'));
+    } else if (action==='down') {
+      el.addEventListener('click', e => moveOrder(e.target.dataset.id,'down'));
+    }
+  });
+}
+
+function startInlineEdit(titleEl) {
+  const id = titleEl.dataset.id;
+  const task = state.tasks.find(t => t.id===id);
+  if (!task) return;
+  const input = document.createElement('input');
+  input.className = 'task-title-input';
+  input.value = task.text;
+  titleEl.replaceWith(input);
+  input.focus(); input.select();
+  const commit = () => { updateText(id, input.value); };
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    if (e.key==='Enter') { e.preventDefault(); commit(); }
+    if (e.key==='Escape') { renderAll(); }
+  });
+}
+
+function renderSelCount() {
+  const validSel = [...state.selected].filter(id => state.tasks.some(t => t.id===id));
+  state.selected = new Set(validSel);
+  $('selCount').textContent = validSel.length + ' selected';
+}
+
+function renderStatPills() {
+  const cats = ['inbox','today','scheduled','strategic','waiting'];
+  const html = cats.map(c => {
+    const count = getTasks(c).length;
+    return `<span class="stat-pill" data-scroll="${c}"><span>${count}</span> ${c}</span>`;
+  }).join(' ');
+  $('statPills').innerHTML = html;
+  $('statPills').querySelectorAll('.stat-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      const b = document.getElementById('bucket-'+p.dataset.scroll);
+      if (b) b.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+}
+
+function renderAll() {
+  renderStatPills();
+  renderList('list-inbox', getTasks('inbox'), true);
+  renderList('list-today', getTasks('today'), false);
+  renderList('list-scheduled', getTasks('scheduled'), false);
+  renderList('list-strategic', getTasks('strategic'), false);
+  renderList('list-waiting', getTasks('waiting'), false);
+  renderList('list-done', getTasks('done').slice().reverse(), false);
+  ['inbox','today','scheduled','strategic','waiting','done'].forEach(c => {
+    const el = $('count-'+c);
+    if (el) el.textContent = getTasks(c).length;
+  });
+  renderSelCount();
+}
+
+/* ── drag and drop ── */
+function attachDrag(container) {
+  container.querySelectorAll('.task-item[draggable="true"]').forEach(el => {
+    el.addEventListener('dragstart', e => {
+      state.dragId = el.dataset.id;
+      el.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    el.addEventListener('dragend', () => {
+      el.classList.remove('dragging');
+      document.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over'));
+    });
+    el.addEventListener('dragover', e => {
+      e.preventDefault();
+      document.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over'));
+      el.classList.add('drag-over');
+    });
+    el.addEventListener('drop', e => {
+      e.preventDefault();
+      const fromId = state.dragId;
+      const toId = el.dataset.id;
+      if (!fromId || fromId===toId) return;
+      const from = state.tasks.find(t => t.id===fromId);
+      const to = state.tasks.find(t => t.id===toId);
+      if (!from || !to || cat(from)!==cat(to)) return;
+      [from.order, to.order] = [to.order, from.order];
+      reorderAll(); save(); renderAll();
+    });
+  });
+}
+
+/* ── reports ── */
+function weekKey(dateStr) {
+  const d = new Date(dateStr);
+  if (isNaN(d)) return 'Unknown';
+  d.setUTCHours(0,0,0,0);
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
+  const ys = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+  const wn = Math.ceil((((d-ys)/86400000)+1)/7);
+  return d.getUTCFullYear()+'-W'+String(wn).padStart(2,'0');
+}
+
+function renderReports() {
+  const done = getTasks('done').filter(t => t.completedAt);
+  const totals = {};
+  done.forEach(t => { const k = weekKey(t.completedAt); totals[k] = (totals[k]||0)+1; });
+  const entries = Object.entries(totals).sort((a,b)=>a[0].localeCompare(b[0])).slice(-10);
+  const canvas = $('reportCanvas');
+  const ctx = canvas.getContext('2d');
+  const W=620,H=280, ml=44,mr=20,mt=20,mb=50, iW=W-ml-mr, iH=H-mt-mb;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#e0ddd6'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(ml,mt); ctx.lineTo(ml,mt+iH); ctx.lineTo(ml+iW,mt+iH); ctx.stroke();
+  if (!entries.length) { ctx.fillStyle='#8a8880'; ctx.font='14px DM Sans,sans-serif'; ctx.fillText('No completed items yet.',ml+10,mt+30); return; }
+  const maxV = Math.max(...entries.map(([,v])=>v),1);
+  const bw = Math.max(20, Math.floor(iW/(entries.length*1.7)));
+  const gap = entries.length>1 ? Math.floor((iW-bw*entries.length)/(entries.length-1)) : 0;
+  entries.forEach(([week,val],i) => {
+    const x = ml + i*(bw+gap);
+    const h = Math.round((val/maxV)*(iH-16));
+    const y = mt+iH-h;
+    ctx.fillStyle='#2d5a27'; ctx.fillRect(x,y,bw,h);
+    ctx.fillStyle='#1a1916'; ctx.font='11px DM Mono,monospace'; ctx.fillText(String(val),x+3,y-5);
+    ctx.save(); ctx.translate(x+5,mt+iH+14); ctx.rotate(-0.4);
+    ctx.fillStyle='#8a8880'; ctx.fillText(week,0,0); ctx.restore();
+  });
+  const wl = $('weeklyList');
+  wl.innerHTML = entries.slice().reverse().map(([week,total]) =>
+    `<div class="task-item"><span class="task-num">&nbsp;</span><div class="task-body"><div class="task-title">${esc(week)}</div><div class="task-note">${total} completed</div></div></div>`
+  ).join('') || '<div class="empty-state">No data yet.</div>';
+}
+
+/* ── chat ── */
+function renderChat() {
+  const win = $('chatWindow');
+  win.innerHTML = '';
+  state.chatMessages.forEach(m => {
+    const d = document.createElement('div');
+    d.className = 'bubble '+m.role;
+    d.textContent = m.content;
+    win.appendChild(d);
+  });
+  win.scrollTop = win.scrollHeight;
+  $('chatModelBadge').textContent = 'model: '+settings().ollamaModel;
+
+  const prompts = [
+    'What are the 3 most important tasks for today?',
+    'Summarize my scheduled work this week.',
+    'Which waiting items should I follow up on?',
+    'Help me prioritise my inbox.',
+    'What can I defer to Strategic?'
+  ];
+  $('promptSuggestions').innerHTML = prompts.map(p =>
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--surface2);border-radius:6px;font-size:13px;">
+      <span>${esc(p)}</span>
+      <button class="btn sm" data-prompt="${esc(p)}">Use</button>
+    </div>`
+  ).join('');
+  $('promptSuggestions').querySelectorAll('[data-prompt]').forEach(b => {
+    b.addEventListener('click', () => { $('chatInput').value = b.dataset.prompt; });
+  });
+}
+
+async function sendChat() {
+  const input = $('chatInput');
+  const content = input.value.trim();
+  if (!content) return;
+  const s = settings();
+  state.chatMessages.push({role:'user',content});
+  input.value = '';
+  renderChat();
+  $('chatStatus').textContent = 'Sending…';
+  try {
+    const res = await fetch(s.ollamaUrl+'/api/generate', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({model:s.ollamaModel, prompt:content, stream:false})
+    });
+    if (!res.ok) throw new Error('HTTP '+res.status);
+    const data = await res.json();
+    state.chatMessages.push({role:'assistant',content:data.response||'No response.'});
+    save(); renderChat(); $('chatStatus').textContent = 'Reply received.';
+  } catch(err) {
+    state.chatMessages.push({role:'assistant',content:'Error: '+err.message});
+    save(); renderChat(); $('chatStatus').textContent = 'Failed — check Ollama settings.';
+  }
+}
+
+function insertContext() {
+  const lines = ['Today','Scheduled','Strategic','Waiting','Inbox'].map(c =>
+    `${c}: ${getTasks(c.toLowerCase()).map(t=>t.text).slice(0,5).join('; ')||'none'}`
+  );
+  const input = $('chatInput');
+  input.value = (input.value ? input.value+'\n\n' : '') + lines.join('\n');
+}
+
+/* ── settings / data ── */
+async function testOllama() {
+  $('ollamaStatus').textContent = 'Testing…';
+  try {
+    const res = await fetch(settings().ollamaUrl+'/api/tags');
+    if (!res.ok) throw new Error('HTTP '+res.status);
+    const data = await res.json();
+    $('ollamaStatus').textContent = 'Connected. '+((data.models||[]).length)+' models.';
+  } catch(err) { $('ollamaStatus').textContent = 'Failed: '+err.message; }
+}
+
+function exportData(asBackup) {
+  const payload = {exportedAt:nowIso(), settings:settings(), tasks:state.tasks, chatMessages:state.chatMessages};
+  const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=(asBackup?'rishi-todo-backup-':'rishi-todo-')+todayStr()+'.json';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  $('dataStatus').textContent = 'Exported '+a.download;
+}
+
+function importData(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const p = JSON.parse(reader.result);
+      const src = Array.isArray(p) ? p : Array.isArray(p.tasks) ? p.tasks : [];
+      state.tasks = src.map(norm).filter(t=>t.text);
+      state.chatMessages = Array.isArray(p.chatMessages) ? p.chatMessages : [{role:'system',content:'Imported.'}];
+      if (p.settings) { if(p.settings.ollamaUrl) $('ollamaUrl').value=p.settings.ollamaUrl; if(p.settings.ollamaModel) $('ollamaModel').value=p.settings.ollamaModel; }
+      state.selected.clear(); reorderAll(); save(); renderAll();
+      $('dataStatus').textContent = 'Imported '+state.tasks.length+' tasks from '+file.name;
+      toast('Imported '+state.tasks.length+' tasks');
+    } catch(err) { $('dataStatus').textContent = 'Import failed: '+err.message; }
+  };
+  reader.readAsText(file);
+}
+
+/* ── views ── */
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id===id));
+  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.toggle('active', b.dataset.view===id));
+  if (id==='view-reports') renderReports();
+  if (id==='view-chat') renderChat();
+}
+
+/* ── wire up ── */
+function wire() {
+  // sidebar nav
+  document.querySelectorAll('.sidebar-btn').forEach(b => {
+    b.addEventListener('click', () => showView(b.dataset.view));
+  });
+
+  // capture
+  $('cleanAddBtn').addEventListener('click', () => {
+    const raw = $('captureText').value;
+    const lines = parseLines(raw);
+    if (!lines.length) { toast('Enter at least one task'); return; }
+    lines.forEach(addTask);
+    $('captureText').value = '';
+    reorderAll(); save(); renderAll();
+    toast(lines.length+' task'+( lines.length>1?'s':'')+' added to Inbox');
+  });
+  $('clearCaptureBtn').addEventListener('click', () => { $('captureText').value=''; });
+
+  // bulk bar move buttons
+  document.querySelectorAll('.move-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const sel = [...state.selected];
+      if (!sel.length) { toast('Select tasks first'); return; }
+      moveTasks(sel, b.dataset.cat);
+      state.selected.clear();
+      toast('Moved '+sel.length+' task'+( sel.length>1?'s':'')+' to '+b.dataset.cat);
+    });
+  });
+
+  $('deleteSelectedBtn').addEventListener('click', () => {
+    const sel = [...state.selected];
+    if (!sel.length) { toast('Select tasks first'); return; }
+    sel.forEach(id => { state.tasks = state.tasks.filter(t => t.id!==id); });
+    state.selected.clear(); reorderAll(); save(); renderAll();
+    toast('Deleted '+sel.length+' task'+(sel.length>1?'s':''));
+  });
+
+  $('selectAllInboxBtn').addEventListener('click', () => {
+    getTasks('inbox').forEach(t => state.selected.add(t.id));
+    renderAll();
+  });
+
+  $('deselectAllBtn').addEventListener('click', () => {
+    state.selected.clear(); renderAll();
+  });
+
+  // done toggle
+  $('toggleDoneBtn').addEventListener('click', () => {
+    state.doneOpen = !state.doneOpen;
+    $('done-area').style.display = state.doneOpen ? 'block' : 'none';
+    $('toggleDoneBtn').textContent = state.doneOpen ? 'hide' : 'show';
+  });
+
+  // chat
+  $('sendChatBtn').addEventListener('click', sendChat);
+  $('chatInput').addEventListener('keydown', e => { if ((e.ctrlKey||e.metaKey) && e.key==='Enter') sendChat(); });
+  $('clearChatBtn').addEventListener('click', () => {
+    state.chatMessages = [{role:'system',content:'Chat cleared.'}];
+    save(); renderChat();
+  });
+  $('insertCtxBtn').addEventListener('click', insertContext);
+
+  // settings
+  $('testOllamaBtn').addEventListener('click', testOllama);
+  $('saveSettingsBtn').addEventListener('click', () => { save(); $('ollamaStatus').textContent='Saved.'; toast('Settings saved'); });
+  $('saveDataBtn').addEventListener('click', () => exportData(false));
+  $('saveBackupBtn').addEventListener('click', () => exportData(true));
+  $('loadFileInput').addEventListener('change', e => importData(e.target.files[0]));
+  $('loadSampleBtn').addEventListener('click', () => {
+    state.tasks = sampleData(); state.selected.clear();
+    reorderAll(); save(); renderAll(); toast('Sample data loaded');
+  });
+}
+
+/* ── init ── */
+load(); wire(); renderAll(); showView('view-todo');
+</script>
+</body>
+</html>

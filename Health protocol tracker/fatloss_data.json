@@ -1,0 +1,33 @@
+{
+  "version": 4,
+  "exportedAt": "2026-06-01T19:36:49.391Z",
+  "dayCount": 1,
+  "data": {
+    "2026-06-01": {
+      "habits": {
+        "water_wake": true,
+        "chai": true,
+        "breakfast": true,
+        "weigh": true,
+        "fiber_am": true,
+        "daily_review": true,
+        "green_tea1": true,
+        "water_lunch": true,
+        "lunch": true,
+        "fiber_lunch": true,
+        "libre_breakfast": true,
+        "libre_lunch": true,
+        "mindfulness": true
+      },
+      "glucose": {},
+      "body": null,
+      "steps": null,
+      "review": {
+        "carbsUnder50": false,
+        "avgGlucose": null,
+        "notes": "I had pohe and a piece of bread hence went over carb limits",
+        "savedAt": "2026-06-01T16:10:18.388Z"
+      }
+    }
+  }
+}
