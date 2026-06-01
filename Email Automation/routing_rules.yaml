@@ -1,0 +1,255 @@
+# ============================================================================
+# Email routing rules — single source of truth for file_to_archive.py
+# ----------------------------------------------------------------------------
+# Rules evaluated TOP-DOWN, first match wins.
+# Each rule needs: name, folder, and at least one of:
+#   sender    SMTP address (lowercase) — exact match
+#   keywords  list of regex patterns — any one match fires the rule
+#   all_of    list of keyword-groups — every group must match (AND)
+# Patterns are case-insensitive, matched against subject + sender name +
+# To/CC + attachment names + body. Folder paths are relative to archive_root.
+# ============================================================================
+
+archive_root:
+  store: "Online Archive - Rishi.Rane@gehealthcare.com"
+  path: ["Archive", "0_AVS"]
+
+# ONE bucket for everything unmatched. Review weekly: either add a rule
+# below or file manually. Path is relative to archive_root.
+# Set to null to leave unmatched emails in place instead.
+unmatched_folder: "@UNROUTED"
+
+# LLM rescue: when no rule matches, ask Ollama to pick a folder from the
+# existing archive tree. Decisions are cached by email fingerprint so the
+# same email is never re-classified. If Ollama is unreachable, item falls
+# through to unmatched_folder above (filing keeps working without LLM).
+llm_rescue:
+  enabled: true
+  model: "llama3.2:1b"           # fast classifier; pull once via `ollama pull llama3.2:1b`
+  ollama_url: "http://localhost:11434/api/generate"
+  timeout_sec: 30
+  cache_file: "llm_rescue_cache.json"   # sits next to file_to_archive.py
+
+# Reusable keyword groups (referenced via YAML anchors)
+keyword_groups:
+  ib_keywords: &ib_keywords
+    - '\binstall\s*base\b'
+    - '\bib\b'
+    - '\bservice\b'
+    - '\bfield\b'
+    - '\bcustomer\s+issue'
+    - '\bescalation\b'
+  future_keywords: &future_keywords
+    - '\bfuture\b'
+    - '\broadmap\b'
+    - '\bnext\s*gen\b'
+    - '\bnpi\b'
+  icar_keywords: &icar_keywords
+    - '\bicar\b'
+    - 'interventional\s+cardiology'
+  igs_keywords: &igs_keywords
+    - '\bigs\b'
+    - 'interventional\s+guidance'
+  cvus_keywords: &cvus_keywords
+    - '\bcvus\b'
+    - 'cardiovascular\s+ultrasound'
+  ccp_keywords: &ccp_keywords
+    - '\bccp\b'
+
+rules:
+
+  # ============ 1. AVS-Cross initiatives (highest priority) ==================
+  - name: "AVS-Cross: WWPP"
+    folder: "2-AVS-Cross/WWPP"
+    keywords: ['\bwwpp\b', 'world\s*wide\s*product\s*planning']
+  - name: "AVS-Cross: WWTP"
+    folder: "2-AVS-Cross/WWTP"
+    keywords: ['\bwwtp\b']
+  - name: "AVS-Cross: SII"
+    folder: "2-AVS-Cross/SII"
+    keywords: ['\bsii\b']
+  - name: "AVS-Cross: LTS"
+    folder: "2-AVS-Cross/LTS"
+    keywords: ['\blts\b', 'long\s*term\s*strategy']
+  - name: "AVS-Cross: AI in R&D Productivity"
+    folder: "2-AVS-Cross/AI in R&D Productivity"
+    keywords: ['\bai\s+in\s+r&d\b', 'r&d\s+productivity', 'ai\s+productivity']
+
+  # ============ 2. VIP senders ===============================================
+  - name: "VIP: Jyoti"
+    folder: "0_VIP/Jyoti"
+    sender: "jyoti.gera@gehealthcare.com"
+  - name: "VIP: Philip R"
+    folder: "0_VIP/Philip R"
+    sender: "philip.rackliffe@gehealthcare.com"
+  - name: "VIP: Sylvain"
+    folder: "0_VIP/Sylvain"
+    sender: "sylvain.mestrallet@gehealthcare.com"
+  - name: "VIP: Luke"
+    folder: "0_VIP/Luke"
+    sender: "lucas.delaney@gehealthcare.com"
+  - name: "VIP: Karley"
+    folder: "0_VIP/Karley"
+    sender: "karley.yoder@gehealthcare.com"
+  - name: "VIP: Akel"
+    folder: "0_VIP/Akel"
+    sender: "akel.akel@gehealthcare.com"
+  - name: "VIP: Roshy"
+    folder: "0_VIP/Roshy"
+    sender: "roshy.francis@gehealthcare.com"
+  - name: "VIP: Marc"
+    folder: "0_VIP/Marc"
+    sender: "marc.schaepkens@gehealthcare.com"
+  - name: "VIP: Mayank"
+    folder: "0_VIP/Mayank"
+    sender: "mayank.vijayvergia@gehealthcare.com"
+  - name: "VIP: Dagfinn"
+    folder: "0_VIP/Dagfinn"
+    sender: "dagfinn.saetre@gehealthcare.com"
+
+  # ============ 3. Direct reports (1:1 folders) ==============================
+  - name: "Direct Report: Fred"
+    folder: "0_Team/Fred"
+    sender: "frederic.frugier@gehealthcare.com"
+  - name: "Direct Report: Francois"
+    folder: "0_Team/Francois"
+    sender: "francois.kotian@gehealthcare.com"
+  - name: "Direct Report: Bard"
+    folder: "0_Team/Bard"
+    sender: "bard.moseng@gehealthcare.com"
+  - name: "Direct Report: Vivek"
+    folder: "0_Team/Vivek"
+    sender: "vivek.sachdev@gehealthcare.com"
+  - name: "Direct Report: Dan"
+    folder: "0_Team/Dan"
+    sender: "dan.schneidewend@gehealthcare.com"
+  - name: "Direct Report: Sten"
+    folder: "0_Team/Sten"
+    sender: "stenroar.snare@gehealthcare.com"
+  - name: "Direct Report: Erik"
+    folder: "0_Team/Erik"
+    sender: "erikn.steen@gehealthcare.com"
+
+  # ============ 4. CVIS teams + sub-routes ===================================
+  # Future only applies to ICAR. IB applies to all teams. Otherwise -> Programs.
+  - name: "CVIS: ICAR Future"
+    folder: "1-CVIS/ICAR/Future"
+    all_of: [*icar_keywords, *future_keywords]
+  - name: "CVIS: ICAR IB"
+    folder: "1-CVIS/ICAR/IB"
+    all_of: [*icar_keywords, *ib_keywords]
+  - name: "CVIS: ICAR Programs"
+    folder: "1-CVIS/ICAR/Programs"
+    keywords: *icar_keywords
+
+  - name: "CVIS: IGS IB"
+    folder: "1-CVIS/IGS/IB"
+    all_of: [*igs_keywords, *ib_keywords]
+  - name: "CVIS: IGS Programs"
+    folder: "1-CVIS/IGS/Programs"
+    keywords: *igs_keywords
+
+  - name: "CVIS: CVUS IB"
+    folder: "1-CVIS/CVUS/IB"
+    all_of: [*cvus_keywords, *ib_keywords]
+  - name: "CVIS: CVUS Programs"
+    folder: "1-CVIS/CVUS/Programs"
+    keywords: *cvus_keywords
+
+  - name: "CVIS: CCP IB"
+    folder: "1-CVIS/CCP/IB"
+    all_of: [*ccp_keywords, *ib_keywords]
+  - name: "CVIS: CCP Programs"
+    folder: "1-CVIS/CCP/Programs"
+    keywords: *ccp_keywords
+
+  # ============ 5. People sub-routes =========================================
+  - name: "People: Hiring"
+    folder: "3-People/Hiring"
+    keywords:
+      - '\breq\b'
+      - '\brequisition\b'
+      - '\bcandidate\b'
+      - '\boffer\b'
+      - '\brecruit'
+      - '\bhir(?:e|ing)\b'
+      - '\binterview\b'
+      - '\bresume\b'
+  - name: "People: Review"
+    folder: "3-People/People-Review"
+    keywords:
+      - '\bperformance\b'
+      - '\bcompensation\b'
+      - '\bcomp\b'
+      - '\bpromotion\b'
+      - '\bappraisal\b'
+      - '\bperf\s*review\b'
+  - name: "People: Team Topics"
+    folder: "3-People/Team-Topics"
+    keywords:
+      - '\ball[-\s]*hands\b'
+      - '\borg\s+change\b'
+      - '\bteam\s+announce'
+      - '\btownhall\b'
+
+  # ============ 6. Budget ====================================================
+  - name: "Budget"
+    folder: "4-Budget"
+    keywords:
+      - '\bbudget\b'
+      - '\bforecast\b'
+      - '\boperating\s+plan\b'
+      - '\bltp\b'
+      - '\bstp\b'
+      - '\bp&l\b'
+      - '\bopex\b'
+      - '\bcapex\b'
+
+  # ============ 7. BD — specific deals first, then generic ===================
+  - name: "BD: Project Faire / Laza"
+    folder: "5-BD/Project Faire | Laza"
+    keywords:
+      - '\blaza\b'
+      - 'project\s*faire'
+      - '\bfaire\b'
+  - name: "BD: Project Swan"
+    folder: "5-BD/Project_Swan"
+    keywords:
+      - 'project[-_\s]*swan'
+      - '\bswan\b'
+  - name: "BD: DCAR"
+    folder: "5-BD/DCAR"
+    keywords: ['\bdcar\b']
+  - name: "BD: Generic"
+    folder: "5-BD"
+    keywords:
+      - '\bbd\b'
+      - 'business\s+development'
+      - '\bm&a\b'
+      - 'due\s+diligence'
+      - 'term\s+sheet'
+      - '\bpartnership\b'
+
+  # ============ 8. Competitive intel =========================================
+  - name: "Comp Intel"
+    folder: "7-Comp Intel"
+    keywords:
+      - '\bcompetitive\b'
+      - '\bcompetitor\b'
+      - '\bphilips\b'
+      - '\bsiemens\b'
+      - '\bcanon\s+medical\b'
+      - '\bhitachi\b'
+      - '\bcomp\s+intel\b'
+
+  # ============ 9. Travel ====================================================
+  - name: "Travel"
+    folder: "8_Travel"
+    keywords:
+      - '\bflight\b'
+      - '\bhotel\b'
+      - '\bitinerar'
+      - '\bbooking\b'
+      - 'travel\s+confirm'
+      - 'trip\s+confirm'
+      - '\baccommodation\b'

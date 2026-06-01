@@ -1,0 +1,37 @@
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Run artifacts
+logs/
+digests/
+recommendations/
+
+# Caches (regenerated each run)
+action_cache.json
+processed_ids.json
+sent_index_cache.json
+team_action_cache.json
+
+# Generated outputs
+*.xlsx
+actions_for_team_tracker.xlsx
+unmapped_log.csv
+triage_log.csv
+
+# Per-run files
+run_*.xlsx
+file_to_archive_*.log
+triage_*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Local secrets / context
+*.local
