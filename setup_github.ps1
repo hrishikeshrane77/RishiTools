@@ -10,8 +10,8 @@
 $ErrorActionPreference = "Stop"
 $RepoUrl   = "https://github.com/hrishikeshrane77/RishiTools.git"
 $RepoRoot  = "C:\Hrishi\RishiTools"
-$UserName  = "Rishi Rane"
-$UserEmail = "hrishi.rane@gehealthcare.com"
+$UserName  = "hrishikeshrane77"
+$UserEmail = "hrishikeshr@hotmail.com"
 
 # --- 1. Check git is installed ----------------------------------------------
 try {
@@ -149,20 +149,21 @@ if ($ghInstalled) {
 }
 
 Write-Host "Pushing to origin/main..."
-try {
-    git push -u origin main
+git push -u origin main
+if ($LASTEXITCODE -ne 0) {
     Write-Host ""
-    Write-Host "DONE. Repo pushed to $RepoUrl"
-} catch {
-    Write-Host ""
-    Write-Host "Push failed. Common causes:"
-    Write-Host "  1. Auth not configured - install GitHub CLI and rerun, or"
-    Write-Host "     create a Personal Access Token at https://github.com/settings/tokens"
-    Write-Host "     (scope: 'repo') and use it as the password when prompted."
-    Write-Host "  2. Remote already has commits - run:  git pull --rebase origin main"
+    Write-Host "PUSH FAILED (exit $LASTEXITCODE). Common causes:"
+    Write-Host "  1. Wrong GitHub account cached. Clear with:"
+    Write-Host "     cmdkey /delete:LegacyGeneric:target=git:https://github.com"
+    Write-Host "     then rerun and enter username=hrishikeshrane77, password=<PAT>."
+    Write-Host "  2. Create a Personal Access Token at https://github.com/settings/tokens"
+    Write-Host "     (scope: 'repo') if you don't have one yet."
+    Write-Host "  3. Remote already has commits - run:  git pull --rebase origin main"
     Write-Host "     then rerun this script."
     exit 1
 }
+Write-Host ""
+Write-Host "DONE. Repo pushed to $RepoUrl"
 
 Write-Host ""
 Write-Host "From here on:"
